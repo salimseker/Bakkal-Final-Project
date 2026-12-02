@@ -1,0 +1,21 @@
+/* Minimal base styles. Design tokens and the full base layer come next. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f8f7;
+  color: #1f2933;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.placeholder {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
