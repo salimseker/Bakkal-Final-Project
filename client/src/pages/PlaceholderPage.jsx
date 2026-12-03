@@ -25,7 +25,7 @@ export default function PlaceholderPage({ title }) {
   }, []);
 
   return (
-    <main className="placeholder">
+    <main className="container stack" style={{ paddingBlock: "var(--space-7)" }}>
       <h1>{title}</h1>
       <p>The project skeleton is running.</p>
       <p>
