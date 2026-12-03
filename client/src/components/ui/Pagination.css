@@ -1,0 +1,63 @@
+.pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination__button {
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.pagination__button--step {
+  padding: 0 var(--space-3);
+}
+
+.pagination__button:hover:not(:disabled, [aria-current="page"]) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* Current page: filled and bold, so it does not rely on color only. */
+.pagination__button[aria-current="page"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-bold);
+  cursor: default;
+}
+
+.pagination__button:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pagination__ellipsis {
+  min-width: 24px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Phones: keep Previous / Next and the current page, hide the other numbers. */
+@media (max-width: 599px) {
+  .pagination__list > li:has(.pagination__button:not(.pagination__button--step, [aria-current="page"])),
+  .pagination__ellipsis {
+    display: none;
+  }
+}
