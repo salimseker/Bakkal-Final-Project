@@ -1,9 +1,10 @@
 import request from "supertest";
 import { describe, expect, test } from "vitest";
 import { createApp } from "../src/app.js";
+import { IN_MEMORY, createDatabase } from "../src/db/connection.js";
 
 describe("app skeleton", () => {
-  const app = createApp();
+  const app = createApp({ db: createDatabase(IN_MEMORY), jwtSecret: "test-secret" });
 
   test("GET /api/health answers ok", async () => {
     const response = await request(app).get("/api/health");

@@ -1,37 +1,59 @@
 // Builds the Express application. Kept separate from server.js so tests can
 // import the app with Supertest without opening a port.
 
+import cookieParser from "cookie-parser";
 import express from "express";
+import config from "./config.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+import { notFound } from "./middleware/notFound.js";
+import { createAuthRateLimiter } from "./middleware/rateLimit.js";
+import { createRequireAuth } from "./middleware/requireAuth.js";
+import { createUsersRepo } from "./repositories/usersRepo.js";
+import { createAuthRouter } from "./routes/auth.js";
+import { createAuthService } from "./services/authService.js";
+import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
 
-function sendError(res, status, code, message) {
-  res.status(status).json({ error: { code, message } });
-}
-
-function notFound(req, res) {
-  sendError(res, 404, "NOT_FOUND", `No route for ${req.method} ${req.originalUrl}.`);
-}
-
-// Express recognises error handlers by their four parameters.
-// eslint-disable-next-line no-unused-vars
-function errorHandler(err, req, res, next) {
-  if (err.type === "entity.parse.failed") {
-    sendError(res, 400, "INVALID_JSON", "The request body is not valid JSON.");
-    return;
+/**
+ * @param {object} options
+ * @param {import("better-sqlite3").Database} options.db open database (required)
+ * @param {object} [options.authRateLimit] { limit, windowMs } for login + register
+ * Any other option (jwtSecret, bcryptCost, isProduction) replaces the value from config.js;
+ * tests use this for a fast bcrypt cost and their own secret.
+ */
+export function createApp({ db, authRateLimit, ...overrides } = {}) {
+  if (!db) {
+    throw new Error("createApp needs an open database: createApp({ db }).");
   }
-  console.error(err);
-  sendError(res, 500, "INTERNAL_ERROR", "Something went wrong. Please try again.");
-}
+  const settings = { ...config, ...overrides };
 
-export function createApp() {
+  const usersRepo = createUsersRepo(db);
+  const tokens = createTokenService({
+    secret: settings.jwtSecret,
+    isProduction: settings.isProduction,
+  });
+  const authService = createAuthService({ usersRepo, bcryptCost: settings.bcryptCost });
+  const requireAuth = createRequireAuth({ usersRepo, tokens });
+
   const app = express();
 
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
+  app.use(cookieParser());
 
   app.get("/api/health", (req, res) => {
     res.json({ data: { status: "ok" } });
   });
+
+  app.use(
+    "/api/auth",
+    createAuthRouter({
+      authService,
+      requireAuth,
+      tokens,
+      authLimiter: createAuthRateLimiter(authRateLimit),
+    }),
+  );
 
   app.use("/api", notFound);
   app.use(errorHandler);
