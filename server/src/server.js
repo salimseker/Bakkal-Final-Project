@@ -1,9 +1,18 @@
-// Entry point: creates the app and starts listening.
+// Entry point: checks the settings, opens the database, creates the app and starts listening.
 
 import { createApp } from "./app.js";
-import config from "./config.js";
+import config, { validateConfig } from "./config.js";
+import { createDatabase } from "./db/connection.js";
 
-const app = createApp();
+try {
+  validateConfig(config);
+} catch (error) {
+  console.error(`Cannot start the server: ${error.message}`);
+  process.exit(1);
+}
+
+const db = createDatabase();
+const app = createApp({ db });
 
 app.listen(config.port, () => {
   console.log(`Bakkal API listening on http://localhost:${config.port}`);

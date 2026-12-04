@@ -12,6 +12,10 @@ export const MAX_ORDER_NOTE_LENGTH = 250;
 
 export const DEFAULT_LOW_STOCK_THRESHOLD = 10;
 
+// Login and register share one limit: 10 requests per 15 minutes per IP address.
+export const AUTH_RATE_LIMIT_MAX = 10;
+export const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+
 export const ORDER_STATUSES = Object.freeze([
   "received",
   "preparing",
