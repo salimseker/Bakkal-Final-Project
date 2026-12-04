@@ -8,8 +8,11 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { createAuthRateLimiter } from "./middleware/rateLimit.js";
 import { createRequireAuth } from "./middleware/requireAuth.js";
+import { createCategoriesRepo } from "./repositories/categoriesRepo.js";
+import { createProductsRepo } from "./repositories/productsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
 import { createAuthRouter } from "./routes/auth.js";
+import { createCatalogRouter } from "./routes/catalog.js";
 import { createAuthService } from "./services/authService.js";
 import { createTokenService } from "./services/tokenService.js";
 
@@ -52,6 +55,14 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
       requireAuth,
       tokens,
       authLimiter: createAuthRateLimiter(authRateLimit),
+    }),
+  );
+
+  app.use(
+    "/api",
+    createCatalogRouter({
+      categoriesRepo: createCategoriesRepo(db),
+      productsRepo: createProductsRepo(db),
     }),
   );
 
