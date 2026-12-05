@@ -22,6 +22,7 @@ import { createCatalogRouter } from "./routes/catalog.js";
 import { createFavoritesRouter } from "./routes/favorites.js";
 import { createAddressService } from "./services/addressService.js";
 import { createAuthService } from "./services/authService.js";
+import { createBarcodeService } from "./services/barcodeService.js";
 import { createCartService } from "./services/cartService.js";
 import { createTokenService } from "./services/tokenService.js";
 
@@ -72,7 +73,15 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
 
   app.use("/api", createCatalogRouter({ categoriesRepo, productsRepo }));
   app.use("/api/cart", createCartRouter({ cartService: createCartService({ productsRepo }) }));
-  app.use("/api/admin", createAdminRouter({ requireAuth, productsRepo, categoriesRepo }));
+  app.use(
+    "/api/admin",
+    createAdminRouter({
+      requireAuth,
+      productsRepo,
+      categoriesRepo,
+      barcodeService: createBarcodeService(),
+    }),
+  );
 
   // Customer-only routes: logged in, and not an admin.
   app.use(

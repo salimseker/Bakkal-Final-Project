@@ -128,3 +128,8 @@ export const categoryBodySchema = z
     path: ["name"],
     error: "Name must contain at least one letter or digit.",
   });
+
+/** Params of GET /api/admin/barcode/:code. */
+export const barcodeParamsSchema = z.object({
+  code: z.string().regex(/^\d{8,14}$/, "Barcode must be 8 to 14 digits."),
+});
