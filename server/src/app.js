@@ -13,8 +13,10 @@ import { createProductsRepo } from "./repositories/productsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
 import { createAdminRouter } from "./routes/admin/index.js";
 import { createAuthRouter } from "./routes/auth.js";
+import { createCartRouter } from "./routes/cart.js";
 import { createCatalogRouter } from "./routes/catalog.js";
 import { createAuthService } from "./services/authService.js";
+import { createCartService } from "./services/cartService.js";
 import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
@@ -63,6 +65,7 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
   const productsRepo = createProductsRepo(db);
 
   app.use("/api", createCatalogRouter({ categoriesRepo, productsRepo }));
+  app.use("/api/cart", createCartRouter({ cartService: createCartService({ productsRepo }) }));
   app.use("/api/admin", createAdminRouter({ requireAuth, productsRepo, categoriesRepo }));
 
   app.use("/api", notFound);

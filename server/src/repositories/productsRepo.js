@@ -216,6 +216,19 @@ export function createProductsRepo(db) {
       return row ? toProduct(row) : null;
     },
 
+    /** The active products among the given ids (missing and hidden ones are left out). */
+    findActiveByIds(ids) {
+      if (ids.length === 0) {
+        return [];
+      }
+      // One "?" per id; the ids themselves are always bound parameters.
+      const placeholders = ids.map(() => "?").join(", ");
+      return db
+        .prepare(`${SELECT_ACTIVE_PRODUCT} AND p.id IN (${placeholders})`)
+        .all(...ids)
+        .map(toProduct);
+    },
+
     /** Up to `limit` other active products of the same category. */
     findRelated(product, limit) {
       return selectRelated.all(product.category.id, product.id, limit).map(toProduct);
