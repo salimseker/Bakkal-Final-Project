@@ -214,6 +214,12 @@ describe("GET /api/products: filters", () => {
     expect(ids(await request(app).get("/api/products?q=SÜTAŞ"))).toEqual([product.milk]);
   });
 
+  test("q: capital I finds a name written with a normal i (and the other way round)", async () => {
+    expect(ids(await request(app).get("/api/products?q=WHITE"))).toEqual([product.bread]);
+    expect(ids(await request(app).get("/api/products?q=uno"))).toEqual([product.bread]);
+    expect(ids(await request(app).get("/api/products?q=UNO"))).toEqual([product.bread]);
+  });
+
   test("q: % and _ are searched literally, not as wildcards", async () => {
     expect(ids(await request(app).get("/api/products?q=%25"))).toEqual([product.sale50]);
     expect(ids(await request(app).get("/api/products?q=pla_n"))).toEqual([]);
