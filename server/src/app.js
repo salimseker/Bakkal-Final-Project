@@ -8,13 +8,19 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { createAuthRateLimiter } from "./middleware/rateLimit.js";
 import { createRequireAuth } from "./middleware/requireAuth.js";
+import { requireCustomer } from "./middleware/requireCustomer.js";
+import { createAddressesRepo } from "./repositories/addressesRepo.js";
 import { createCategoriesRepo } from "./repositories/categoriesRepo.js";
+import { createFavoritesRepo } from "./repositories/favoritesRepo.js";
 import { createProductsRepo } from "./repositories/productsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
 import { createAdminRouter } from "./routes/admin/index.js";
+import { createAddressesRouter } from "./routes/addresses.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createCartRouter } from "./routes/cart.js";
 import { createCatalogRouter } from "./routes/catalog.js";
+import { createFavoritesRouter } from "./routes/favorites.js";
+import { createAddressService } from "./services/addressService.js";
 import { createAuthService } from "./services/authService.js";
 import { createCartService } from "./services/cartService.js";
 import { createTokenService } from "./services/tokenService.js";
@@ -67,6 +73,22 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
   app.use("/api", createCatalogRouter({ categoriesRepo, productsRepo }));
   app.use("/api/cart", createCartRouter({ cartService: createCartService({ productsRepo }) }));
   app.use("/api/admin", createAdminRouter({ requireAuth, productsRepo, categoriesRepo }));
+
+  // Customer-only routes: logged in, and not an admin.
+  app.use(
+    "/api/addresses",
+    requireAuth,
+    requireCustomer,
+    createAddressesRouter({
+      addressService: createAddressService({ db, addressesRepo: createAddressesRepo(db) }),
+    }),
+  );
+  app.use(
+    "/api/favorites",
+    requireAuth,
+    requireCustomer,
+    createFavoritesRouter({ favoritesRepo: createFavoritesRepo(db), productsRepo }),
+  );
 
   app.use("/api", notFound);
   app.use(errorHandler);
