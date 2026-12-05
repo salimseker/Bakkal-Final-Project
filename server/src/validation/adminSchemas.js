@@ -1,6 +1,7 @@
-// zod schemas for the admin product endpoints. Limits come from the API contract.
+// zod schemas for the admin product and category endpoints. Limits come from the API contract.
 
 import { z } from "zod";
+import { slugify } from "../utils/slugify.js";
 
 const UNITS = ["piece", "kg", "g", "litre", "ml", "pack"];
 const MAX_PRICE = 10_000_000;
@@ -112,3 +113,18 @@ export const idParamsSchema = z.object({
     .int("Id must be a whole number.")
     .min(1, "Id must be at least 1."),
 });
+
+/** Body of POST and PUT /api/admin/categories. The slug is generated from the name. */
+export const categoryBodySchema = z
+  .object({
+    name: z
+      .string({ error: "Name is required." })
+      .trim()
+      .min(2, "Name must be at least 2 characters.")
+      .max(40, "Name must be at most 40 characters."),
+    icon: optionalText(z.string().trim().max(16, "Icon must be at most 16 characters.")),
+  })
+  .refine((category) => slugify(category.name) !== "", {
+    path: ["name"],
+    error: "Name must contain at least one letter or digit.",
+  });
