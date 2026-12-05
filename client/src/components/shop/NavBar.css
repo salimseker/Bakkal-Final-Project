@@ -1,0 +1,200 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Phone: logo + Menu button on the first row, search on the second, menu below. */
+.navbar__inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "logo toggle"
+    "search search"
+    "menu menu";
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+}
+
+.navbar__logo {
+  grid-area: logo;
+  color: var(--color-primary-strong);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar__menu-toggle {
+  grid-area: toggle;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: var(--font-weight-medium);
+}
+
+.navbar__search {
+  grid-area: search;
+}
+
+.navbar__menu {
+  grid-area: menu;
+  display: none;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.navbar__menu--open {
+  display: flex;
+}
+
+.navbar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.navbar__link:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-primary-strong);
+}
+
+/* Active page: color and an underline, so it is not shown by color alone. */
+.navbar__link--active {
+  color: var(--color-primary-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.navbar__link--button {
+  justify-content: center;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.navbar__link--button:hover,
+.navbar__link--button.navbar__link--active {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.navbar__cart-badge {
+  min-width: 22px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-size-xs);
+  line-height: 22px;
+  text-align: center;
+}
+
+/* ---- Search box ---- */
+.nav-search {
+  display: flex;
+}
+
+.nav-search__input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-right: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--color-surface);
+}
+
+.nav-search__button {
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.nav-search__button:hover {
+  background: var(--color-primary-hover);
+}
+
+/* ---- Account menu ---- */
+.account-menu {
+  position: relative;
+}
+
+.account-menu__toggle::after {
+  content: "▾";
+  font-size: var(--font-size-xs);
+}
+
+.account-menu__list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1);
+}
+
+.account-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+}
+
+.account-menu__item:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-primary-strong);
+}
+
+/* ---- Tablet and desktop: one row, no Menu button ---- */
+@media (min-width: 900px) {
+  .navbar__inner {
+    grid-template-columns: auto minmax(200px, 1fr) auto;
+    grid-template-areas: "logo search menu";
+  }
+
+  .navbar__menu-toggle {
+    display: none;
+  }
+
+  .navbar__menu {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .account-menu__list {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    right: 0;
+    z-index: var(--z-dropdown);
+    min-width: 180px;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+  }
+}
