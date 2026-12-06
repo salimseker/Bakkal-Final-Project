@@ -5,9 +5,9 @@
 import { Route } from "react-router";
 import AdminRoute from "../components/admin/AdminRoute.jsx";
 import AdminLayout from "../layouts/AdminLayout.jsx";
-import { AdminNotFoundPage, AdminPlaceholderPage } from "./adminPages.js";
+import { AdminNotFoundPage, AdminPlaceholderPage, ProductsPage } from "./adminPages.js";
 
-// TODO(days 4–12): replace each placeholder with the real page.
+// TODO(days 5–12): replace each placeholder with the real page.
 function placeholder(title) {
   return <AdminPlaceholderPage title={title} />;
 }
@@ -16,7 +16,7 @@ const adminRoutes = (
   <Route path="/admin" element={<AdminRoute />}>
     <Route element={<AdminLayout />}>
       <Route index element={placeholder("Dashboard")} />
-      <Route path="products" element={placeholder("Products")} />
+      <Route path="products" element={<ProductsPage />} />
       <Route path="products/new" element={placeholder("New product")} />
       <Route path="products/:id/edit" element={placeholder("Edit product")} />
       <Route path="categories" element={placeholder("Categories")} />
