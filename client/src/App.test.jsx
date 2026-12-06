@@ -39,9 +39,9 @@ describe("App routes", () => {
     expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
   });
 
-  test("renders the admin route", () => {
-    renderAt("/admin");
+  test("sends a guest from the admin panel to login", async () => {
+    renderAt("/admin/products");
 
-    expect(screen.getByRole("heading", { name: "Bakkal admin" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
   });
 });
