@@ -1,0 +1,35 @@
+.price-tag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.price-tag__current {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.price-tag__current--sale {
+  color: var(--color-danger-text);
+}
+
+.price-tag__old {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.price-tag__unit {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.price-tag--lg .price-tag__current {
+  font-size: var(--font-size-2xl);
+}
+
+.price-tag--lg .price-tag__old {
+  font-size: var(--font-size-md);
+}

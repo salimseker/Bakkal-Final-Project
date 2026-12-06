@@ -18,6 +18,27 @@ export const PAYMENT_METHODS = Object.freeze(["cash", "card"]);
 export const STOCK_STATUS = Object.freeze({ IN_STOCK: "in_stock", LOW: "low", OUT: "out" });
 
 export const DEFAULT_PAGE_SIZE = 12;
+
+// Product list (API.md §3, GET /api/products).
+export const PRODUCT_SORTS = Object.freeze([
+  { value: "newest", label: "Newest first" },
+  { value: "price_asc", label: "Price: low to high" },
+  { value: "price_desc", label: "Price: high to low" },
+  { value: "name_asc", label: "Name: A to Z" },
+]);
+export const DEFAULT_PRODUCT_SORT = "newest";
+export const SEARCH_MAX_LENGTH = 50;
+export const CATEGORY_SLUG_MAX_LENGTH = 60;
+export const MAX_PRICE_FILTER = 10_000_000; // kuruş, the server's upper limit
+
+export const PRODUCT_UNIT_LABELS = Object.freeze({
+  piece: "piece",
+  kg: "kg",
+  g: "g",
+  litre: "litre",
+  ml: "ml",
+  pack: "pack",
+});
 export const SEARCH_DEBOUNCE_MS = 300;
 export const ORDER_REFRESH_INTERVAL_MS = 30_000;
 
