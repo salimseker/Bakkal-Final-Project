@@ -1,0 +1,38 @@
+.quick-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  /* Box and "Save" stay on one line; only the badge may wrap below. */
+  min-width: 11rem;
+}
+
+.quick-stock__input {
+  width: 6.5rem;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-stock__input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* Amber when low, red when empty; the badge next to it says the same in words. */
+.quick-stock--low .quick-stock__input {
+  border-color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+.quick-stock--out .quick-stock__input {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.quick-stock__badge {
+  white-space: nowrap;
+}

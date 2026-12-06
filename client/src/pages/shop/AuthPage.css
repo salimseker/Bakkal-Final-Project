@@ -1,0 +1,34 @@
+/* Shared look of the login and register pages. */
+.auth-page {
+  display: flex;
+  justify-content: center;
+}
+
+.auth-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.auth-page__intro {
+  color: var(--color-text-muted);
+}
+
+.auth-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-page__switch {
+  color: var(--color-text-muted);
+  text-align: center;
+}

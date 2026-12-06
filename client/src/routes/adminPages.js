@@ -1,0 +1,9 @@
+// Lazy-loaded admin pages, kept apart from adminRoutes.jsx so that fast refresh
+// keeps working. Each page is downloaded the first time it is opened, so
+// customers never download the admin pages.
+
+import { lazy } from "react";
+
+export const AdminPlaceholderPage = lazy(() => import("../pages/admin/AdminPlaceholderPage.jsx"));
+export const AdminNotFoundPage = lazy(() => import("../pages/admin/AdminNotFoundPage.jsx"));
+export const ProductsPage = lazy(() => import("../pages/admin/ProductsPage.jsx"));
