@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { calculateDeliveryFee, calculateSubtotal, calculateTotals } from "../src/services/pricing.js";
+import { calculateDeliveryFee, calculateDiscount, calculateSubtotal, calculateTotals } from "../src/services/pricing.js";
 
 describe("calculateSubtotal", () => {
   test("adds unit price times quantity for every line", () => {
@@ -57,5 +57,30 @@ describe("calculateTotals", () => {
       deliveryFee: 0,
       total: 32000,
     });
+  });
+});
+
+describe("calculateDiscount", () => {
+  test("percent: floor(subtotal x value / 100) (wireframe: 10 % of 29 040 = 2 904)", () => {
+    expect(calculateDiscount({ type: "percent", value: 10 }, 29040)).toBe(2904);
+  });
+
+  test("percent rounds down to a whole kurus", () => {
+    expect(calculateDiscount({ type: "percent", value: 10 }, 12345)).toBe(1234); // 1 234.5
+    expect(calculateDiscount({ type: "percent", value: 33 }, 100)).toBe(33);
+    expect(calculateDiscount({ type: "percent", value: 1 }, 99)).toBe(0);
+  });
+
+  test("fixed: the value", () => {
+    expect(calculateDiscount({ type: "fixed", value: 5000 }, 40000)).toBe(5000);
+  });
+
+  test("fixed: never more than the subtotal", () => {
+    expect(calculateDiscount({ type: "fixed", value: 5000 }, 3000)).toBe(3000);
+  });
+
+  test("a zero subtotal gives no discount", () => {
+    expect(calculateDiscount({ type: "percent", value: 50 }, 0)).toBe(0);
+    expect(calculateDiscount({ type: "fixed", value: 5000 }, 0)).toBe(0);
   });
 });

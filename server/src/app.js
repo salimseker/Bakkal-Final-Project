@@ -11,6 +11,7 @@ import { createRequireAuth } from "./middleware/requireAuth.js";
 import { requireCustomer } from "./middleware/requireCustomer.js";
 import { createAddressesRepo } from "./repositories/addressesRepo.js";
 import { createCategoriesRepo } from "./repositories/categoriesRepo.js";
+import { createCouponsRepo } from "./repositories/couponsRepo.js";
 import { createFavoritesRepo } from "./repositories/favoritesRepo.js";
 import { createProductsRepo } from "./repositories/productsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
@@ -19,11 +20,13 @@ import { createAddressesRouter } from "./routes/addresses.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createCartRouter } from "./routes/cart.js";
 import { createCatalogRouter } from "./routes/catalog.js";
+import { createCouponsRouter } from "./routes/coupons.js";
 import { createFavoritesRouter } from "./routes/favorites.js";
 import { createAddressService } from "./services/addressService.js";
 import { createAuthService } from "./services/authService.js";
 import { createBarcodeService } from "./services/barcodeService.js";
 import { createCartService } from "./services/cartService.js";
+import { createCouponService } from "./services/couponService.js";
 import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
@@ -70,6 +73,7 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
 
   const categoriesRepo = createCategoriesRepo(db);
   const productsRepo = createProductsRepo(db);
+  const couponsRepo = createCouponsRepo(db);
 
   app.use("/api", createCatalogRouter({ categoriesRepo, productsRepo }));
   app.use("/api/cart", createCartRouter({ cartService: createCartService({ productsRepo }) }));
@@ -80,6 +84,7 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
       productsRepo,
       categoriesRepo,
       barcodeService: createBarcodeService(),
+      couponsRepo,
     }),
   );
 
@@ -91,6 +96,12 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
     createAddressesRouter({
       addressService: createAddressService({ db, addressesRepo: createAddressesRepo(db) }),
     }),
+  );
+  app.use(
+    "/api/coupons",
+    requireAuth,
+    requireCustomer,
+    createCouponsRouter({ couponService: createCouponService({ couponsRepo }) }),
   );
   app.use(
     "/api/favorites",

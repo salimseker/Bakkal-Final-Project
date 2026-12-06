@@ -25,3 +25,16 @@ export function calculateTotals({ subtotal, discount = 0 }) {
   const deliveryFee = calculateDeliveryFee(subtotal);
   return { subtotal, discount, deliveryFee, total: subtotal - discount + deliveryFee };
 }
+
+/**
+ * Discount of a coupon on a subtotal, in kurus.
+ *   percent: floor(subtotal x value / 100)
+ *   fixed:   the value, but never more than the subtotal
+ * @param {{ type: "percent" | "fixed", value: number }} coupon
+ */
+export function calculateDiscount(coupon, subtotal) {
+  if (coupon.type === "percent") {
+    return Math.floor((subtotal * coupon.value) / 100);
+  }
+  return Math.min(coupon.value, subtotal);
+}

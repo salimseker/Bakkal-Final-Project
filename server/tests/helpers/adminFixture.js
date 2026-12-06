@@ -91,3 +91,26 @@ export function addOrderFor(db, productId) {
      VALUES (?, ?, 'Product', 1000, 1, 1000)`,
   ).run(orderId, productId);
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const inDays = (days) => new Date(Date.now() + days * DAY_MS).toISOString();
+
+export function addCoupon(db, fields = {}) {
+  const row = {
+    code: "TESTCODE",
+    type: "percent",
+    value: 10,
+    minOrder: 0,
+    expiresAt: inDays(30),
+    isActive: 1,
+    ...fields,
+  };
+  return Number(
+    db
+      .prepare(
+        `INSERT INTO coupons (code, type, value, min_order, expires_at, is_active)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .run(row.code, row.type, row.value, row.minOrder, row.expiresAt, row.isActive).lastInsertRowid,
+  );
+}
