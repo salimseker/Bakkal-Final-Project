@@ -1,0 +1,37 @@
+.admin-layout {
+  min-height: 100vh;
+}
+
+.admin-layout__content {
+  min-width: 0;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+}
+
+.admin-layout__content:focus {
+  outline: none;
+}
+
+.admin-layout__loading {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-7);
+  color: var(--color-primary);
+}
+
+/* Desktop: sidebar column on the left, the page fills the rest. */
+@media (min-width: 900px) {
+  .admin-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .admin-layout > .admin-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+
+  .admin-layout__content {
+    padding: var(--space-6);
+  }
+}

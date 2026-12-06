@@ -1,8 +1,31 @@
-// Admin panel routes. Placeholder until the admin layout is built.
+// Admin panel routes. Everything under /admin is guarded by AdminRoute and drawn
+// inside AdminLayout (sidebar + page). Pages are lazy-loaded.
+// Pages built on later days still show AdminPlaceholderPage.
 
 import { Route } from "react-router";
-import PlaceholderPage from "../pages/PlaceholderPage.jsx";
+import AdminRoute from "../components/admin/AdminRoute.jsx";
+import AdminLayout from "../layouts/AdminLayout.jsx";
+import { AdminNotFoundPage, AdminPlaceholderPage } from "./adminPages.js";
 
-const adminRoutes = <Route path="/admin" element={<PlaceholderPage title="Bakkal admin" />} />;
+// TODO(days 4–12): replace each placeholder with the real page.
+function placeholder(title) {
+  return <AdminPlaceholderPage title={title} />;
+}
+
+const adminRoutes = (
+  <Route path="/admin" element={<AdminRoute />}>
+    <Route element={<AdminLayout />}>
+      <Route index element={placeholder("Dashboard")} />
+      <Route path="products" element={placeholder("Products")} />
+      <Route path="products/new" element={placeholder("New product")} />
+      <Route path="products/:id/edit" element={placeholder("Edit product")} />
+      <Route path="categories" element={placeholder("Categories")} />
+      <Route path="orders" element={placeholder("Orders")} />
+      <Route path="orders/:id" element={placeholder("Order details")} />
+      <Route path="coupons" element={placeholder("Coupons")} />
+      <Route path="*" element={<AdminNotFoundPage />} />
+    </Route>
+  </Route>
+);
 
 export default adminRoutes;
