@@ -23,8 +23,20 @@ describe("App routes", () => {
   test("renders the shop route", async () => {
     renderAt("/");
 
-    expect(screen.getByRole("heading", { name: "Bakkal" })).toBeInTheDocument();
-    expect(await screen.findByText("connected")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome to Bakkal" })).toBeInTheDocument();
+  });
+
+  test("renders the 404 page for an unknown shop address", async () => {
+    renderAt("/no-such-page");
+
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+  });
+
+  test("sends a guest from a customer page to login", async () => {
+    renderAt("/orders");
+
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
   });
 
   test("renders the admin route", () => {

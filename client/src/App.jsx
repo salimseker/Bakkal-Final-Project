@@ -2,6 +2,7 @@
 // files so they can be developed in parallel; providers are added here.
 
 import { Routes } from "react-router";
+import { AuthProvider } from "./context/AuthContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import adminRoutes from "./routes/adminRoutes.jsx";
 import shopRoutes from "./routes/shopRoutes.jsx";
@@ -9,10 +10,12 @@ import shopRoutes from "./routes/shopRoutes.jsx";
 export default function App() {
   return (
     <ToastProvider>
-      <Routes>
-        {shopRoutes}
-        {adminRoutes}
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          {shopRoutes}
+          {adminRoutes}
+        </Routes>
+      </AuthProvider>
     </ToastProvider>
   );
 }
