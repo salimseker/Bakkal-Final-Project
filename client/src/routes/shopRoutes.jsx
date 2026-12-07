@@ -7,9 +7,9 @@ import { Route } from "react-router";
 import GuestRoute from "../components/shop/GuestRoute.jsx";
 import ProtectedRoute from "../components/shop/ProtectedRoute.jsx";
 import MainLayout from "../layouts/MainLayout.jsx";
-import { ComingSoonPage, LoginPage, NotFoundPage, RegisterPage } from "./shopPages.js";
+import { ComingSoonPage, LoginPage, NotFoundPage, ProductListPage, RegisterPage } from "./shopPages.js";
 
-// TODO(days 3–11): replace each ComingSoonPage with the real page.
+// TODO(days 5–11): replace each ComingSoonPage with the real page.
 function comingSoon(title) {
   return <ComingSoonPage title={title} />;
 }
@@ -17,7 +17,7 @@ function comingSoon(title) {
 const shopRoutes = (
   <Route element={<MainLayout />}>
     <Route path="/" element={comingSoon("Welcome to Bakkal")} />
-    <Route path="/products" element={comingSoon("Products")} />
+    <Route path="/products" element={<ProductListPage />} />
     <Route path="/products/:id" element={comingSoon("Product")} />
     <Route path="/cart" element={comingSoon("Your cart")} />
 
