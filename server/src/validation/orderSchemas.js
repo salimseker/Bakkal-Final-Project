@@ -26,6 +26,28 @@ const orderItemSchema = z.object({
     .max(MAX_ITEM_QUANTITY, `Quantity must be at most ${MAX_ITEM_QUANTITY}.`),
 });
 
+const DEFAULT_PAGE_SIZE = 12;
+const MAX_PAGE_SIZE = 48;
+
+const integerParam = (label, min, max) =>
+  z.coerce
+    .number({ error: `${label} must be a number.` })
+    .int(`${label} must be a whole number.`)
+    .min(min, `${label} must be at least ${min}.`)
+    .max(max, `${label} must be at most ${max}.`);
+
+/** Query of GET /api/orders. */
+export const listOrdersQuerySchema = z.object({
+  // "?status=" with nothing after it means "no filter".
+  status: z.preprocess(emptyToUndefined, z.enum(["active", "past"], { error: "Use active or past." }).optional()),
+  page: integerParam("Page", 1, Number.MAX_SAFE_INTEGER).default(1),
+  limit: integerParam("Limit", 1, MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+});
+
+export const orderIdParamsSchema = z.object({
+  id: integerParam("Order id", 1, Number.MAX_SAFE_INTEGER),
+});
+
 /** Body of POST /api/orders. */
 export const placeOrderBodySchema = z.object({
   items: z

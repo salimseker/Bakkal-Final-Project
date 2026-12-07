@@ -16,6 +16,17 @@ function toHistoryEntry(row) {
   return { status: row.status, changedAt: row.changed_at };
 }
 
+// The list view of an order. itemCount is the number of units, not the number of lines.
+function toOrderSummary(row) {
+  return {
+    id: row.id,
+    status: row.status,
+    itemCount: row.item_count,
+    total: row.total,
+    createdAt: row.created_at,
+  };
+}
+
 function toOrder(row, items, history) {
   return {
     id: row.id,
@@ -54,6 +65,18 @@ export function createOrdersRepo(db) {
     "SELECT status, changed_at FROM order_status_history WHERE order_id = ? ORDER BY id",
   );
 
+  const selectOwnedOrder = db.prepare("SELECT id FROM orders WHERE id = ? AND user_id = ?");
+  // Only changes the row while it still has the status the caller saw.
+  const updateStatusRow = db.prepare(
+    `UPDATE orders SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+     WHERE id = ? AND status = ?`,
+  );
+
+  function findById(id) {
+    const row = selectOrder.get(id);
+    return row ? toOrder(row, selectItems.all(id), selectHistory.all(id)) : null;
+  }
+
   return {
     /** Inserts the order row (status "received") and returns its id. */
     insertOrder({ userId, paymentMethod, address, totals, couponCode, note }) {
@@ -81,9 +104,36 @@ export function createOrdersRepo(db) {
     },
 
     /** The Order object with items and history, or null. */
-    findById(id) {
-      const row = selectOrder.get(id);
-      return row ? toOrder(row, selectItems.all(id), selectHistory.all(id)) : null;
+    findById,
+
+    /** Like findById, but null when the order belongs to someone else. */
+    findOwned(userId, id) {
+      return selectOwnedOrder.get(id, userId) ? findById(id) : null;
+    },
+
+    /** One page of a user's orders, newest first, limited to the given statuses. */
+    listByUser(userId, { statuses, page, limit }) {
+      // One "?" per status; the values themselves are always bound parameters.
+      const where = `WHERE o.user_id = ? AND o.status IN (${statuses.map(() => "?").join(", ")})`;
+      const params = [userId, ...statuses];
+
+      const { total } = db.prepare(`SELECT COUNT(*) AS total FROM orders o ${where}`).get(...params);
+      const rows = db
+        .prepare(
+          `SELECT o.id, o.status, o.total, o.created_at,
+                  (SELECT SUM(i.quantity) FROM order_items i WHERE i.order_id = o.id) AS item_count
+           FROM orders o ${where}
+           ORDER BY o.created_at DESC, o.id DESC
+           LIMIT ? OFFSET ?`,
+        )
+        .all(...params, limit, (page - 1) * limit);
+
+      return { items: rows.map(toOrderSummary), total };
+    },
+
+    /** Moves the order from one status to another. False when it is no longer in "from". */
+    updateStatus(id, from, to) {
+      return updateStatusRow.run(to, id, from).changes === 1;
     },
   };
 }

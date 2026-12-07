@@ -175,6 +175,9 @@ export function createProductsRepo(db) {
   const decreaseStockRow = db.prepare(`
     UPDATE products SET stock = stock - ?, updated_at = ${NOW}
     WHERE id = ? AND stock >= ?`);
+  const increaseStockRow = db.prepare(`
+    UPDATE products SET stock = stock + ?, updated_at = ${NOW}
+    WHERE id = ?`);
   const deleteProduct = db.prepare("DELETE FROM products WHERE id = ?");
   const selectOrderItem = db.prepare("SELECT 1 FROM order_items WHERE product_id = ? LIMIT 1");
 
@@ -283,6 +286,11 @@ export function createProductsRepo(db) {
     /** Takes quantity out of stock. Returns false (and changes nothing) when there is not enough. */
     decreaseStock(id, quantity) {
       return decreaseStockRow.run(quantity, id, quantity).changes === 1;
+    },
+
+    /** Puts quantity back into stock (a cancelled order). */
+    increaseStock(id, quantity) {
+      increaseStockRow.run(quantity, id);
     },
 
     hasOrders(id) {

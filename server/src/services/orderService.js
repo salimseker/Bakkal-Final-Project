@@ -1,11 +1,11 @@
-// Placing an order. Everything happens in ONE database transaction: either the stock is
-// decreased AND the order, its items and the first history row are saved, or nothing changes.
+// The customer's orders: placing, reading and cancelling. Every change happens in ONE database
+// transaction: the stock, the order and its history are saved together, or nothing changes.
 //
 // The client only says what it wants (product ids, quantities, address, payment, coupon, note).
 // Prices, names, totals and the discount are always taken from the database; a price sent by
 // the client is ignored (the validation schema drops it).
 //
-// Checks, in this order:
+// Checks when placing an order, in this order:
 //   1. the address belongs to the user                       -> 404 NOT_FOUND
 //   2. every product exists, is active and has enough stock  -> 409 OUT_OF_STOCK (all problems at once)
 //   3. the subtotal reaches the minimum order                -> 400 BELOW_MINIMUM_ORDER
@@ -17,6 +17,13 @@ import { ApiError } from "../utils/ApiError.js";
 import { calculateSubtotal, calculateTotals } from "./pricing.js";
 
 const ORDER_STATUS_RECEIVED = "received";
+const ORDER_STATUS_CANCELLED = "cancelled";
+
+// The two tabs of "My orders".
+const STATUS_GROUPS = {
+  active: ["received", "preparing", "on_the_way"],
+  past: ["delivered", "cancelled"],
+};
 
 function outOfStock(details) {
   return new ApiError(
@@ -119,7 +126,51 @@ export function createOrderService({ db, ordersRepo, productsRepo, addressesRepo
     return ordersRepo.findById(orderId);
   });
 
+  // Someone else's order looks exactly like a missing one.
+  function findOwnedOrder(userId, orderId) {
+    const order = ordersRepo.findOwned(userId, orderId);
+    if (!order) {
+      throw new ApiError(404, "NOT_FOUND", "Order not found.");
+    }
+    return order;
+  }
+
+  const cancelOrderTransaction = db.transaction((userId, orderId) => {
+    const order = findOwnedOrder(userId, orderId);
+    const canCancel =
+      order.status === ORDER_STATUS_RECEIVED &&
+      ordersRepo.updateStatus(orderId, ORDER_STATUS_RECEIVED, ORDER_STATUS_CANCELLED);
+    if (!canCancel) {
+      throw new ApiError(409, "INVALID_STATUS_CHANGE", "This order can no longer be cancelled.");
+    }
+
+    for (const item of order.items) {
+      productsRepo.increaseStock(item.productId, item.quantity);
+    }
+    ordersRepo.insertHistory(orderId, ORDER_STATUS_CANCELLED, userId);
+
+    return ordersRepo.findById(orderId);
+  });
+
   return {
+    /**
+     * @param {{ status?: "active" | "past", page: number, limit: number }} query already validated;
+     *        without a status, both groups are listed
+     */
+    listOrders(userId, { status, page, limit }) {
+      const statuses = status ? STATUS_GROUPS[status] : [...STATUS_GROUPS.active, ...STATUS_GROUPS.past];
+      return ordersRepo.listByUser(userId, { statuses, page, limit });
+    },
+
+    getOrder(userId, orderId) {
+      return toCustomerOrder(findOwnedOrder(userId, orderId));
+    },
+
+    /** Only a "received" order can be cancelled; its items go back into stock. */
+    cancelOrder(userId, orderId) {
+      return toCustomerOrder(cancelOrderTransaction(userId, orderId));
+    },
+
     /**
      * @param {number} userId the logged-in customer
      * @param {{ items: { productId: number, quantity: number }[], addressId: number,
