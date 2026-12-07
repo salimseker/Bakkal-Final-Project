@@ -421,7 +421,7 @@ describe("DELETE /api/admin/products/:id", () => {
   test("removes the product from favorites too", async () => {
     const created = await admin.post("/api/admin/products").send({ ...validProduct(), name: "Favorite Gone" });
     const { id } = created.body.data;
-    const user = fixture.db.prepare("SELECT id FROM users WHERE role = 'customer'").get();
+    const user = fixture.db.prepare("SELECT id FROM users WHERE email = 'customer@test.local'").get();
     fixture.db.prepare("INSERT INTO favorites (user_id, product_id) VALUES (?, ?)").run(user.id, id);
 
     await admin.delete(`/api/admin/products/${id}`).expect(204);

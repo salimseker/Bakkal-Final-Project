@@ -1,5 +1,5 @@
-// Shared test setup for the admin endpoints: an in-memory database with one admin and one
-// customer, the app, and a way to get a logged-in Supertest agent for each of them.
+// Shared test setup for the endpoints that need a login: an in-memory database with one admin
+// and two customers, the app, and a way to get a logged-in Supertest agent for each of them.
 
 import bcrypt from "bcryptjs";
 import request from "supertest";
@@ -9,6 +9,7 @@ import { IN_MEMORY, createDatabase } from "../../src/db/connection.js";
 const TEST_BCRYPT_COST = 4;
 const ADMIN = { email: "admin@test.local", password: "Admin1234" };
 const CUSTOMER = { email: "customer@test.local", password: "Customer1234" };
+const OTHER_CUSTOMER = { email: "other@test.local", password: "Other12345" };
 
 function addUser(db, { email, password }, role) {
   db.prepare(
@@ -20,6 +21,7 @@ export function createAdminFixture() {
   const db = createDatabase(IN_MEMORY);
   addUser(db, ADMIN, "admin");
   addUser(db, CUSTOMER, "customer");
+  addUser(db, OTHER_CUSTOMER, "customer");
 
   const app = createApp({
     db,
@@ -39,6 +41,7 @@ export function createAdminFixture() {
     app,
     loginAdmin: () => loginAs(ADMIN),
     loginCustomer: () => loginAs(CUSTOMER),
+    loginOtherCustomer: () => loginAs(OTHER_CUSTOMER),
   };
 }
 
@@ -73,7 +76,7 @@ export function addProduct(db, categoryId, fields = {}) {
 
 /** Puts one product into an order, so it can no longer be deleted. */
 export function addOrderFor(db, productId) {
-  const customer = db.prepare("SELECT id FROM users WHERE role = 'customer'").get();
+  const customer = db.prepare("SELECT id FROM users WHERE email = 'customer@test.local'").get();
   const orderId = Number(
     db
       .prepare(
@@ -87,4 +90,27 @@ export function addOrderFor(db, productId) {
     `INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, line_total)
      VALUES (?, ?, 'Product', 1000, 1, 1000)`,
   ).run(orderId, productId);
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const inDays = (days) => new Date(Date.now() + days * DAY_MS).toISOString();
+
+export function addCoupon(db, fields = {}) {
+  const row = {
+    code: "TESTCODE",
+    type: "percent",
+    value: 10,
+    minOrder: 0,
+    expiresAt: inDays(30),
+    isActive: 1,
+    ...fields,
+  };
+  return Number(
+    db
+      .prepare(
+        `INSERT INTO coupons (code, type, value, min_order, expires_at, is_active)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .run(row.code, row.type, row.value, row.minOrder, row.expiresAt, row.isActive).lastInsertRowid,
+  );
 }
