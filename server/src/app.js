@@ -8,13 +8,28 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { createAuthRateLimiter } from "./middleware/rateLimit.js";
 import { createRequireAuth } from "./middleware/requireAuth.js";
+import { requireCustomer } from "./middleware/requireCustomer.js";
+import { createAddressesRepo } from "./repositories/addressesRepo.js";
 import { createCategoriesRepo } from "./repositories/categoriesRepo.js";
+import { createCouponsRepo } from "./repositories/couponsRepo.js";
+import { createFavoritesRepo } from "./repositories/favoritesRepo.js";
+import { createOrdersRepo } from "./repositories/ordersRepo.js";
 import { createProductsRepo } from "./repositories/productsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
 import { createAdminRouter } from "./routes/admin/index.js";
+import { createAddressesRouter } from "./routes/addresses.js";
 import { createAuthRouter } from "./routes/auth.js";
+import { createCartRouter } from "./routes/cart.js";
 import { createCatalogRouter } from "./routes/catalog.js";
+import { createCouponsRouter } from "./routes/coupons.js";
+import { createFavoritesRouter } from "./routes/favorites.js";
+import { createOrdersRouter } from "./routes/orders.js";
+import { createAddressService } from "./services/addressService.js";
 import { createAuthService } from "./services/authService.js";
+import { createBarcodeService } from "./services/barcodeService.js";
+import { createCartService } from "./services/cartService.js";
+import { createCouponService } from "./services/couponService.js";
+import { createOrderService } from "./services/orderService.js";
 import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
@@ -61,9 +76,52 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
 
   const categoriesRepo = createCategoriesRepo(db);
   const productsRepo = createProductsRepo(db);
+  const couponsRepo = createCouponsRepo(db);
+  const addressesRepo = createAddressesRepo(db);
+  const couponService = createCouponService({ couponsRepo });
+  const orderService = createOrderService({
+    db,
+    ordersRepo: createOrdersRepo(db),
+    productsRepo,
+    addressesRepo,
+    couponService,
+  });
 
   app.use("/api", createCatalogRouter({ categoriesRepo, productsRepo }));
-  app.use("/api/admin", createAdminRouter({ requireAuth, productsRepo, categoriesRepo }));
+  app.use("/api/cart", createCartRouter({ cartService: createCartService({ productsRepo }) }));
+  app.use(
+    "/api/admin",
+    createAdminRouter({
+      requireAuth,
+      productsRepo,
+      categoriesRepo,
+      barcodeService: createBarcodeService(),
+      couponsRepo,
+    }),
+  );
+
+  // Customer-only routes: logged in, and not an admin.
+  app.use(
+    "/api/addresses",
+    requireAuth,
+    requireCustomer,
+    createAddressesRouter({
+      addressService: createAddressService({ db, addressesRepo }),
+    }),
+  );
+  app.use(
+    "/api/coupons",
+    requireAuth,
+    requireCustomer,
+    createCouponsRouter({ couponService }),
+  );
+  app.use("/api/orders", requireAuth, requireCustomer, createOrdersRouter({ orderService }));
+  app.use(
+    "/api/favorites",
+    requireAuth,
+    requireCustomer,
+    createFavoritesRouter({ favoritesRepo: createFavoritesRepo(db), productsRepo }),
+  );
 
   app.use("/api", notFound);
   app.use(errorHandler);
