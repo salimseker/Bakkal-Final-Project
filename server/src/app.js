@@ -13,6 +13,7 @@ import { createAddressesRepo } from "./repositories/addressesRepo.js";
 import { createCategoriesRepo } from "./repositories/categoriesRepo.js";
 import { createCouponsRepo } from "./repositories/couponsRepo.js";
 import { createFavoritesRepo } from "./repositories/favoritesRepo.js";
+import { createOrdersRepo } from "./repositories/ordersRepo.js";
 import { createProductsRepo } from "./repositories/productsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
 import { createAdminRouter } from "./routes/admin/index.js";
@@ -22,11 +23,13 @@ import { createCartRouter } from "./routes/cart.js";
 import { createCatalogRouter } from "./routes/catalog.js";
 import { createCouponsRouter } from "./routes/coupons.js";
 import { createFavoritesRouter } from "./routes/favorites.js";
+import { createOrdersRouter } from "./routes/orders.js";
 import { createAddressService } from "./services/addressService.js";
 import { createAuthService } from "./services/authService.js";
 import { createBarcodeService } from "./services/barcodeService.js";
 import { createCartService } from "./services/cartService.js";
 import { createCouponService } from "./services/couponService.js";
+import { createOrderService } from "./services/orderService.js";
 import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
@@ -74,6 +77,15 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
   const categoriesRepo = createCategoriesRepo(db);
   const productsRepo = createProductsRepo(db);
   const couponsRepo = createCouponsRepo(db);
+  const addressesRepo = createAddressesRepo(db);
+  const couponService = createCouponService({ couponsRepo });
+  const orderService = createOrderService({
+    db,
+    ordersRepo: createOrdersRepo(db),
+    productsRepo,
+    addressesRepo,
+    couponService,
+  });
 
   app.use("/api", createCatalogRouter({ categoriesRepo, productsRepo }));
   app.use("/api/cart", createCartRouter({ cartService: createCartService({ productsRepo }) }));
@@ -94,15 +106,16 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
     requireAuth,
     requireCustomer,
     createAddressesRouter({
-      addressService: createAddressService({ db, addressesRepo: createAddressesRepo(db) }),
+      addressService: createAddressService({ db, addressesRepo }),
     }),
   );
   app.use(
     "/api/coupons",
     requireAuth,
     requireCustomer,
-    createCouponsRouter({ couponService: createCouponService({ couponsRepo }) }),
+    createCouponsRouter({ couponService }),
   );
+  app.use("/api/orders", requireAuth, requireCustomer, createOrdersRouter({ orderService }));
   app.use(
     "/api/favorites",
     requireAuth,

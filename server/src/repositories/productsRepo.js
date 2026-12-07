@@ -171,6 +171,10 @@ export function createProductsRepo(db) {
     UPDATE products
     SET stock = COALESCE(?, stock), is_active = COALESCE(?, is_active), updated_at = ${NOW}
     WHERE id = ?`);
+  // Only succeeds while the stock is still enough, so it can never go below 0.
+  const decreaseStockRow = db.prepare(`
+    UPDATE products SET stock = stock - ?, updated_at = ${NOW}
+    WHERE id = ? AND stock >= ?`);
   const deleteProduct = db.prepare("DELETE FROM products WHERE id = ?");
   const selectOrderItem = db.prepare("SELECT 1 FROM order_items WHERE product_id = ? LIMIT 1");
 
@@ -274,6 +278,11 @@ export function createProductsRepo(db) {
       const activeValue = isActive === undefined ? null : Number(isActive);
       patchProduct.run(stock ?? null, activeValue, id);
       return findById(id);
+    },
+
+    /** Takes quantity out of stock. Returns false (and changes nothing) when there is not enough. */
+    decreaseStock(id, quantity) {
+      return decreaseStockRow.run(quantity, id, quantity).changes === 1;
     },
 
     hasOrders(id) {
