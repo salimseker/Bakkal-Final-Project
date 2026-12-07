@@ -6,6 +6,7 @@
 import { useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { listCategories, listProducts } from "../../api/catalog.js";
+import CategoryBar from "../../components/shop/CategoryBar.jsx";
 import FilterPanel from "../../components/shop/FilterPanel.jsx";
 import ProductGrid from "../../components/shop/ProductGrid.jsx";
 import { Button, EmptyState, ErrorMessage, Field, Pagination } from "../../components/ui/index.js";
@@ -70,6 +71,12 @@ export default function ProductListPage() {
     setSearchParams(toSearchParams(nextFilters));
   }
 
+  // A category chip keeps the other filters and goes back to page 1.
+  function categoryLink(slug) {
+    const query = toSearchParams(updateFilters(filters, { category: slug })).toString();
+    return query ? `/products?${query}` : "/products";
+  }
+
   function handleChange(changes) {
     applyFilters(updateFilters(filters, changes));
   }
@@ -111,6 +118,13 @@ export default function ProductListPage() {
       <h1 ref={headingRef} tabIndex={-1} className="product-list__title">
         {pageTitle(filters, categoryList)}
       </h1>
+
+      <CategoryBar
+        categories={categoryList}
+        activeSlug={filters.category}
+        isLoading={categories.isLoading}
+        linkTo={categoryLink}
+      />
 
       <div className="product-list__layout">
         <aside className="product-list__filters">

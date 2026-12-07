@@ -99,6 +99,18 @@ describe("ProductListPage", () => {
     expect(productCalls(fetchMock).at(-1)).toBe("/api/products?q=milk&sort=newest&inStock=true&page=1&limit=12");
   });
 
+  test("a category chip keeps the other filters and goes back to page 1", async () => {
+    mockApi(() => productPage([makeProduct(1)], { total: 30, totalPages: 3 }));
+    renderPage("/products?onSale=true&page=2");
+    await screen.findByRole("heading", { name: "Product 1" });
+
+    const chips = screen.getByRole("navigation", { name: "Categories" });
+    await userEvent.click(within(chips).getByRole("link", { name: "Dairy & Eggs" }));
+
+    expect(screen.getByTestId("location")).toHaveTextContent("?category=dairy-eggs&onSale=true");
+    expect(within(chips).getByRole("link", { name: "Dairy & Eggs" })).toHaveAttribute("aria-current", "true");
+  });
+
   test("changes the page with the pagination", async () => {
     mockApi(() => productPage([makeProduct(1)], { total: 30, totalPages: 3 }));
     renderPage("/products?onSale=true");

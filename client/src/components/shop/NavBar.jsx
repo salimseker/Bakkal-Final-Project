@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../../hooks/useAuth.js";
 import AccountMenu from "./AccountMenu.jsx";
-import NavSearch from "./NavSearch.jsx";
+import SearchBar from "./SearchBar.jsx";
 import "./NavBar.css";
 
 // TODO(day 6): read the number of products from store/cartStore.js.
@@ -80,7 +80,7 @@ export default function NavBar() {
         </button>
 
         <div className="navbar__search">
-          <NavSearch />
+          <SearchBar />
         </div>
 
         <nav
