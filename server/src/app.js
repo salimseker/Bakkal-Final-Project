@@ -25,6 +25,7 @@ import { createCouponsRouter } from "./routes/coupons.js";
 import { createFavoritesRouter } from "./routes/favorites.js";
 import { createOrdersRouter } from "./routes/orders.js";
 import { createAddressService } from "./services/addressService.js";
+import { createAdminOrderService } from "./services/adminOrderService.js";
 import { createAuthService } from "./services/authService.js";
 import { createBarcodeService } from "./services/barcodeService.js";
 import { createCartService } from "./services/cartService.js";
@@ -79,9 +80,10 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
   const couponsRepo = createCouponsRepo(db);
   const addressesRepo = createAddressesRepo(db);
   const couponService = createCouponService({ couponsRepo });
+  const ordersRepo = createOrdersRepo(db);
   const orderService = createOrderService({
     db,
-    ordersRepo: createOrdersRepo(db),
+    ordersRepo,
     productsRepo,
     addressesRepo,
     couponService,
@@ -97,6 +99,7 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
       categoriesRepo,
       barcodeService: createBarcodeService(),
       couponsRepo,
+      adminOrderService: createAdminOrderService({ db, ordersRepo, productsRepo }),
     }),
   );
 

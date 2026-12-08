@@ -5,9 +5,17 @@ import { requireAdmin } from "../../middleware/requireAdmin.js";
 import { createAdminBarcodeRouter } from "./barcode.js";
 import { createAdminCategoriesRouter } from "./categories.js";
 import { createAdminCouponsRouter } from "./coupons.js";
+import { createAdminOrdersRouter } from "./orders.js";
 import { createAdminProductsRouter } from "./products.js";
 
-export function createAdminRouter({ requireAuth, productsRepo, categoriesRepo, barcodeService, couponsRepo }) {
+export function createAdminRouter({
+  requireAuth,
+  productsRepo,
+  categoriesRepo,
+  barcodeService,
+  couponsRepo,
+  adminOrderService,
+}) {
   const router = Router();
 
   router.use(requireAuth, requireAdmin);
@@ -15,6 +23,7 @@ export function createAdminRouter({ requireAuth, productsRepo, categoriesRepo, b
   router.use("/categories", createAdminCategoriesRouter({ categoriesRepo }));
   router.use("/coupons", createAdminCouponsRouter({ couponsRepo }));
   router.use("/barcode", createAdminBarcodeRouter({ barcodeService }));
+  router.use("/orders", createAdminOrdersRouter({ adminOrderService }));
 
   return router;
 }
