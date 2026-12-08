@@ -2,22 +2,10 @@
 // return the envelope ({ data, meta }); single-item functions return the
 // Product. Every function throws ApiError on failure.
 
+import { toQueryString } from "../catalog.js";
 import { request } from "../http.js";
 
 const PRODUCTS_PATH = "/api/admin/products";
-
-function hasValue(value) {
-  return value !== undefined && value !== null && value !== "";
-}
-
-/** Builds "?q=milk&page=2" from the filters that are set; "" when none are. */
-export function toQueryString(params) {
-  const entries = Object.entries(params)
-    .filter(([, value]) => hasValue(value))
-    .map(([key, value]) => [key, String(value)]);
-  const query = new URLSearchParams(entries).toString();
-  return query ? `?${query}` : "";
-}
 
 /**
  * GET /api/admin/products: hidden products included, newest first

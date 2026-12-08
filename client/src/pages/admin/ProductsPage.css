@@ -1,6 +1,16 @@
+.products-page__intro {
+  color: var(--color-text-muted);
+}
+
 .products-page__summary {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+.products-page__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
 }
 
 .product-thumb {

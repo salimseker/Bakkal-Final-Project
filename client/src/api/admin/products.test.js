@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { listAdminProducts, toQueryString, updateAdminProduct } from "./products.js";
+import { listAdminProducts, updateAdminProduct } from "./products.js";
 
 function mockFetch(body, status = 200) {
   const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
@@ -9,16 +9,6 @@ function mockFetch(body, status = 200) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-});
-
-describe("toQueryString", () => {
-  test("keeps only the filters that are set", () => {
-    expect(toQueryString({ q: "milk", category: "", stock: undefined, page: 2, active: null })).toBe("?q=milk&page=2");
-  });
-
-  test("returns an empty string when nothing is set", () => {
-    expect(toQueryString({ q: "", page: undefined })).toBe("");
-  });
 });
 
 describe("listAdminProducts", () => {

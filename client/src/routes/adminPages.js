@@ -7,3 +7,5 @@ import { lazy } from "react";
 export const AdminPlaceholderPage = lazy(() => import("../pages/admin/AdminPlaceholderPage.jsx"));
 export const AdminNotFoundPage = lazy(() => import("../pages/admin/AdminNotFoundPage.jsx"));
 export const ProductsPage = lazy(() => import("../pages/admin/ProductsPage.jsx"));
+export const LowStockPage = lazy(() => import("../pages/admin/LowStockPage.jsx"));
+export const CategoriesPage = lazy(() => import("../pages/admin/CategoriesPage.jsx"));
