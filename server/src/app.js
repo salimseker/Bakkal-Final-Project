@@ -15,6 +15,7 @@ import { createCouponsRepo } from "./repositories/couponsRepo.js";
 import { createFavoritesRepo } from "./repositories/favoritesRepo.js";
 import { createOrdersRepo } from "./repositories/ordersRepo.js";
 import { createProductsRepo } from "./repositories/productsRepo.js";
+import { createStatsRepo } from "./repositories/statsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
 import { createAdminRouter } from "./routes/admin/index.js";
 import { createAddressesRouter } from "./routes/addresses.js";
@@ -31,6 +32,7 @@ import { createBarcodeService } from "./services/barcodeService.js";
 import { createCartService } from "./services/cartService.js";
 import { createCouponService } from "./services/couponService.js";
 import { createOrderService } from "./services/orderService.js";
+import { createStatsService } from "./services/statsService.js";
 import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
@@ -100,6 +102,7 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
       barcodeService: createBarcodeService(),
       couponsRepo,
       adminOrderService: createAdminOrderService({ db, ordersRepo, productsRepo }),
+      statsService: createStatsService({ statsRepo: createStatsRepo(db) }),
     }),
   );
 

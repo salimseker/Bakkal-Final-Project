@@ -7,6 +7,7 @@ import { createAdminCategoriesRouter } from "./categories.js";
 import { createAdminCouponsRouter } from "./coupons.js";
 import { createAdminOrdersRouter } from "./orders.js";
 import { createAdminProductsRouter } from "./products.js";
+import { createAdminStatsRouter } from "./stats.js";
 
 export function createAdminRouter({
   requireAuth,
@@ -15,6 +16,7 @@ export function createAdminRouter({
   barcodeService,
   couponsRepo,
   adminOrderService,
+  statsService,
 }) {
   const router = Router();
 
@@ -24,6 +26,7 @@ export function createAdminRouter({
   router.use("/coupons", createAdminCouponsRouter({ couponsRepo }));
   router.use("/barcode", createAdminBarcodeRouter({ barcodeService }));
   router.use("/orders", createAdminOrdersRouter({ adminOrderService }));
+  router.use("/stats", createAdminStatsRouter({ statsService }));
 
   return router;
 }
