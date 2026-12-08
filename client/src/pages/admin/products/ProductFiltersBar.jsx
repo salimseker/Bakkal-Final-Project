@@ -5,10 +5,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Field } from "../../../components/ui/index.js";
 import Toolbar from "../../../components/admin/Toolbar.jsx";
-import { SEARCH_DEBOUNCE_MS } from "../../../utils/constants.js";
+import { SEARCH_DEBOUNCE_MS, SEARCH_MAX_LENGTH } from "../../../utils/constants.js";
 import { ACTIVE_FILTER_OPTIONS, STOCK_FILTER_OPTIONS } from "./productFilters.js";
 
-const SEARCH_MAX_LENGTH = 50;
 const CATEGORIES_ERROR = "Could not load categories.";
 
 // Keeps what the admin types locally and writes it to the URL once typing
@@ -62,7 +61,15 @@ function categoryOptions(categories) {
   return [{ value: "", label: "All categories" }, ...options];
 }
 
-export default function ProductFiltersBar({ filters, onChange, categories, isCategoriesLoading, categoriesError, actions }) {
+export default function ProductFiltersBar({
+  filters,
+  onChange,
+  categories,
+  isCategoriesLoading,
+  categoriesError,
+  hasStockFilter = true,
+  actions,
+}) {
   return (
     <Toolbar actions={actions}>
       <SearchField value={filters.q} onSearch={(q) => onChange({ q }, { replace: true })} />
@@ -74,12 +81,14 @@ export default function ProductFiltersBar({ filters, onChange, categories, isCat
         error={categoriesError ? CATEGORIES_ERROR : undefined}
         disabled={isCategoriesLoading}
       />
-      <SelectFilter
-        label="Stock"
-        value={filters.stock}
-        options={STOCK_FILTER_OPTIONS}
-        onChange={(stock) => onChange({ stock })}
-      />
+      {hasStockFilter && (
+        <SelectFilter
+          label="Stock"
+          value={filters.stock}
+          options={STOCK_FILTER_OPTIONS}
+          onChange={(stock) => onChange({ stock })}
+        />
+      )}
       <SelectFilter
         label="Visibility"
         value={filters.active}

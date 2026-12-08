@@ -2,17 +2,18 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { listCategories } from "../../api/admin/categories.js";
 import { listAdminProducts, updateAdminProduct } from "../../api/admin/products.js";
+import { listCategories } from "../../api/catalog.js";
 import { ApiError } from "../../api/http.js";
 import { renderWithProviders } from "../../test/renderWithProviders.jsx";
+import LowStockPage from "./LowStockPage.jsx";
 import ProductsPage from "./ProductsPage.jsx";
 
 vi.mock("../../api/admin/products.js", () => ({
   listAdminProducts: vi.fn(),
   updateAdminProduct: vi.fn(),
 }));
-vi.mock("../../api/admin/categories.js", () => ({ listCategories: vi.fn() }));
+vi.mock("../../api/catalog.js", () => ({ listCategories: vi.fn() }));
 
 const DAIRY = { id: 2, name: "Dairy & Eggs", slug: "dairy-eggs" };
 
@@ -58,6 +59,7 @@ function renderPage(route = "/admin/products") {
           </>
         }
       />
+      <Route path="/admin/low-stock" element={<LowStockPage />} />
     </Routes>,
     { route },
   );
@@ -74,7 +76,7 @@ function rowOf(name) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  listCategories.mockResolvedValue([{ ...DAIRY, icon: "🥛", productCount: 3 }]);
+  listCategories.mockResolvedValue({ data: [{ ...DAIRY, icon: "🥛", productCount: 3 }] });
   listAdminProducts.mockResolvedValue(envelope([MILK, EGGS, CHEESE]));
 });
 
@@ -201,5 +203,53 @@ describe("ProductsPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await findProductName("Whole Milk 1 L")).toBeInTheDocument();
+  });
+
+  test("offers the first page when the page in the URL no longer exists", async () => {
+    listAdminProducts.mockResolvedValueOnce({ data: [], meta: { page: 2, limit: 20, total: 3, totalPages: 1 } });
+    renderPage("/admin/products?page=2");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Go to the first page" }));
+
+    expect(await findProductName("Whole Milk 1 L")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toBeEmptyDOMElement();
+  });
+});
+
+describe("LowStockPage", () => {
+  test("always asks for low stock and hides the stock filter", async () => {
+    listAdminProducts.mockResolvedValue(envelope([CHEESE, EGGS]));
+    renderPage("/admin/low-stock?stock=out&active=true");
+
+    expect(await findProductName("White Cheese")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Low stock" })).toBeInTheDocument();
+    expect(listAdminProducts).toHaveBeenCalledWith(
+      expect.objectContaining({ stock: "low", active: "true" }),
+      expect.anything(),
+    );
+    expect(screen.queryByLabelText("Stock")).not.toBeInTheDocument();
+  });
+
+  test("restocks a product and keeps its row", async () => {
+    listAdminProducts.mockResolvedValue(envelope([EGGS]));
+    updateAdminProduct.mockResolvedValue({ ...EGGS, stock: 40, stockStatus: "in_stock" });
+    renderPage("/admin/low-stock");
+    await findProductName("Eggs 10 pcs");
+    const input = screen.getByLabelText("Stock of Eggs 10 pcs");
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "40");
+    await userEvent.click(screen.getByRole("button", { name: "Save stock of Eggs 10 pcs" }));
+
+    expect(updateAdminProduct).toHaveBeenCalledWith(2, { stock: 40 });
+    expect(await screen.findByText("Stock of Eggs 10 pcs is now 40.")).toBeInTheDocument();
+    expect(input).toHaveValue(40);
+  });
+
+  test("says when there is nothing to restock", async () => {
+    listAdminProducts.mockResolvedValue(envelope([]));
+    renderPage("/admin/low-stock");
+
+    expect(await screen.findByText(/nothing to restock/i)).toBeInTheDocument();
   });
 });

@@ -23,7 +23,7 @@ describe("AdminSidebar", () => {
 
     const nav = screen.getByRole("navigation", { name: "Admin" });
     const links = within(nav).getAllByRole("link").map((link) => link.textContent);
-    expect(links).toEqual(["Dashboard", "Products", "Categories", "Orders", "Coupons"]);
+    expect(links).toEqual(["Dashboard", "Products", "Low stock", "Categories", "Orders", "Coupons"]);
     expect(within(nav).getByRole("link", { name: "Products" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
   });
