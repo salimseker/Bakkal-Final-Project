@@ -8,3 +8,9 @@ export const RegisterPage = lazy(() => import("../pages/shop/RegisterPage.jsx"))
 export const NotFoundPage = lazy(() => import("../pages/shop/NotFoundPage.jsx"));
 export const ComingSoonPage = lazy(() => import("../pages/shop/ComingSoonPage.jsx"));
 export const ProductListPage = lazy(() => import("../pages/shop/ProductListPage.jsx"));
+export const ProductDetailPage = lazy(() => import("../pages/shop/ProductDetailPage.jsx"));
+
+// The home page is the landing page and where Log out goes, so it is part of
+// the main bundle. Lazy, it would keep a customer-only page on screen while
+// it downloads after Log out, and that page would then redirect to /login.
+export { default as HomePage } from "../pages/shop/HomePage.jsx";

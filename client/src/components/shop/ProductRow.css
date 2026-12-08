@@ -1,0 +1,22 @@
+.product-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.product-row__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.product-row__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.product-row__see-all {
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}

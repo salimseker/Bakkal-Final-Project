@@ -15,6 +15,11 @@ function mockServer() {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (path, { method } = {}) => {
     if (path === "/api/auth/me") return Response.json({ data: CUSTOMER });
     if (path === "/api/auth/logout" && method === "POST") return new Response(null, { status: 204 });
+    // The home page loads categories and two product rows.
+    if (path.startsWith("/api/categories")) return Response.json({ data: [] });
+    if (path.startsWith("/api/products")) {
+      return Response.json({ data: [], meta: { page: 1, limit: 8, total: 0, totalPages: 0 } });
+    }
     return Response.json({ data: { status: "ok" } });
   });
 }
