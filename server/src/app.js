@@ -15,6 +15,7 @@ import { createCouponsRepo } from "./repositories/couponsRepo.js";
 import { createFavoritesRepo } from "./repositories/favoritesRepo.js";
 import { createOrdersRepo } from "./repositories/ordersRepo.js";
 import { createProductsRepo } from "./repositories/productsRepo.js";
+import { createStatsRepo } from "./repositories/statsRepo.js";
 import { createUsersRepo } from "./repositories/usersRepo.js";
 import { createAdminRouter } from "./routes/admin/index.js";
 import { createAddressesRouter } from "./routes/addresses.js";
@@ -25,11 +26,13 @@ import { createCouponsRouter } from "./routes/coupons.js";
 import { createFavoritesRouter } from "./routes/favorites.js";
 import { createOrdersRouter } from "./routes/orders.js";
 import { createAddressService } from "./services/addressService.js";
+import { createAdminOrderService } from "./services/adminOrderService.js";
 import { createAuthService } from "./services/authService.js";
 import { createBarcodeService } from "./services/barcodeService.js";
 import { createCartService } from "./services/cartService.js";
 import { createCouponService } from "./services/couponService.js";
 import { createOrderService } from "./services/orderService.js";
+import { createStatsService } from "./services/statsService.js";
 import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
@@ -79,9 +82,10 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
   const couponsRepo = createCouponsRepo(db);
   const addressesRepo = createAddressesRepo(db);
   const couponService = createCouponService({ couponsRepo });
+  const ordersRepo = createOrdersRepo(db);
   const orderService = createOrderService({
     db,
-    ordersRepo: createOrdersRepo(db),
+    ordersRepo,
     productsRepo,
     addressesRepo,
     couponService,
@@ -97,6 +101,8 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
       categoriesRepo,
       barcodeService: createBarcodeService(),
       couponsRepo,
+      adminOrderService: createAdminOrderService({ db, ordersRepo, productsRepo }),
+      statsService: createStatsService({ statsRepo: createStatsRepo(db) }),
     }),
   );
 
