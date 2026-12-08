@@ -1,0 +1,28 @@
+.breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+/* Separator drawn by CSS so screen readers do not read it. */
+.breadcrumb__item + .breadcrumb__item::before {
+  content: "/";
+  color: var(--color-border-strong);
+}
+
+.breadcrumb__item [aria-current="page"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
