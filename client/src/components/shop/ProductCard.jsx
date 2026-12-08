@@ -1,10 +1,10 @@
 // One product in a grid: image, category, name (link to the detail page), brand,
-// price with discount and stock status.
-// TODO(day 6): add the "Add to cart" button / quantity stepper.
+// price with discount, stock status and the cart control.
 // TODO(day 8): add the favorite (heart) button.
 
 import { Link } from "react-router";
 import { Badge, Card } from "../ui/index.js";
+import AddToCart from "./AddToCart.jsx";
 import PriceTag from "./PriceTag.jsx";
 import ProductImage from "./ProductImage.jsx";
 import StockBadge from "./StockBadge.jsx";
@@ -37,6 +37,7 @@ export default function ProductCard({ product }) {
         <div className="product-card__footer">
           <PriceTag price={product.price} discountPrice={product.discountPrice} unit={product.unit} />
           <StockBadge stockStatus={product.stockStatus} stock={product.stock} />
+          <AddToCart product={product} size="sm" />
         </div>
       </div>
     </Card>

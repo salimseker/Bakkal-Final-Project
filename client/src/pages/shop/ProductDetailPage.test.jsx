@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { useCartStore } from "../../store/cartStore.js";
 import { createAuth, renderWithProviders } from "../../test/renderWithProviders.jsx";
 import ProductDetailPage from "./ProductDetailPage.jsx";
 
@@ -64,6 +65,10 @@ function renderDetail(route = "/products/17", options = {}) {
     { route, ...options },
   );
 }
+
+beforeEach(() => {
+  useCartStore.setState({ items: [] });
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -130,20 +135,37 @@ describe("ProductDetailPage", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Whole Milk 1 L" })).toBeInTheDocument();
   });
 
-  test("keeps the quantity between 1 and the stock", async () => {
+  test("adds the product to the cart and keeps the quantity within the stock", async () => {
     mockProduct(() => json({ data: MILK }));
     renderDetail();
-    const quantity = await screen.findByRole("spinbutton", { name: "Quantity" });
 
-    await userEvent.clear(quantity);
-    await userEvent.type(quantity, "50");
-    await userEvent.tab();
-    expect(quantity).toHaveValue(3);
+    await userEvent.click(await screen.findByRole("button", { name: "Add to cart: Whole Milk 1 L" }));
+    const stepper = screen.getByRole("group", { name: "Quantity of Whole Milk 1 L" });
+    const increase = within(stepper).getByRole("button", { name: "Increase quantity" });
+    expect(increase).toHaveFocus();
+    expect(useCartStore.getState().items).toEqual([
+      expect.objectContaining({ productId: 17, price: 4250, quantity: 1 }),
+    ]);
 
-    await userEvent.clear(quantity);
-    await userEvent.type(quantity, "0");
-    await userEvent.tab();
-    expect(quantity).toHaveValue(1);
+    await userEvent.click(increase);
+    await userEvent.click(increase);
+    await userEvent.click(increase);
+    expect(stepper).toHaveTextContent("3");
+    expect(increase).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText(/That is the most you can buy/)).toBeInTheDocument();
+    expect(useCartStore.getState().items[0].quantity).toBe(3);
+  });
+
+  test("the stepper removes the product at 1 and gives the focus back to Add to cart", async () => {
+    mockProduct(() => json({ data: MILK }));
+    renderDetail();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Add to cart: Whole Milk 1 L" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove Whole Milk 1 L from the cart" }));
+
+    expect(useCartStore.getState().items).toEqual([]);
+    expect(screen.getByRole("button", { name: "Add to cart: Whole Milk 1 L" })).toHaveFocus();
+    expect(screen.getByText("Whole Milk 1 L was removed from the cart.")).toBeInTheDocument();
   });
 
   test("an out-of-stock product cannot be added to the cart", async () => {
@@ -151,7 +173,7 @@ describe("ProductDetailPage", () => {
     renderDetail();
 
     expect(await screen.findByText("This product is out of stock right now.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add to cart" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /add to cart/i })).not.toBeInTheDocument();
   });
 
   test("the favorite button sends a guest to login and back", async () => {

@@ -1,0 +1,64 @@
+.quantity-stepper {
+  --stepper-height: var(--control-height-md);
+
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--stepper-height);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.quantity-stepper--sm {
+  --stepper-height: var(--control-height-sm);
+}
+
+.quantity-stepper--lg {
+  --stepper-height: var(--control-height-lg);
+}
+
+.quantity-stepper__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--stepper-height);
+  padding: 0;
+  border: 0;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quantity-stepper__button:hover {
+  background: var(--color-border);
+}
+
+.quantity-stepper__button:focus-visible {
+  position: relative;
+  outline-offset: -3px;
+}
+
+.quantity-stepper__button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.quantity-stepper__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  padding: 0 var(--space-2);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small steppers still get a 40px touch target on phones. */
+@media (max-width: 599px) {
+  .quantity-stepper--sm {
+    --stepper-height: var(--touch-target);
+  }
+}

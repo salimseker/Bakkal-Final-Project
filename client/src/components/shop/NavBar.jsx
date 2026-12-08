@@ -5,18 +5,17 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../../hooks/useAuth.js";
+import { selectCartCount, useCartStore } from "../../store/cartStore.js";
 import AccountMenu from "./AccountMenu.jsx";
 import SearchBar from "./SearchBar.jsx";
 import "./NavBar.css";
-
-// TODO(day 6): read the number of products from store/cartStore.js.
-const CART_COUNT = 0;
 
 function navLinkClass({ isActive }) {
   return isActive ? "navbar__link navbar__link--active" : "navbar__link";
 }
 
-function CartLink({ count }) {
+function CartLink() {
+  const count = useCartStore(selectCartCount);
   const label = count === 1 ? "1 product" : `${count} products`;
   return (
     <NavLink to="/cart" className={navLinkClass}>
@@ -97,7 +96,7 @@ export default function NavBar() {
           <NavLink to="/orders" className={navLinkClass}>
             Orders
           </NavLink>
-          <CartLink count={CART_COUNT} />
+          <CartLink />
           {!isLoading && (user ? <AccountMenu user={user} /> : <GuestLinks />)}
         </nav>
       </div>
