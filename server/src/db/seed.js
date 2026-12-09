@@ -16,8 +16,10 @@ import {
   USERS,
   buildCoupons,
 } from "./seedData.js";
+import { insertSampleOrders } from "./seedOrders.js";
 
 const BCRYPT_COST = 12;
+const ADMIN_EMAIL = USERS.find((user) => user.role === "admin").email;
 const SQLITE_SIDE_FILES = ["-wal", "-shm"];
 
 function insertUsers(db) {
@@ -98,6 +100,7 @@ export function seedDatabase(db, now = new Date()) {
     const categoryIds = insertCategories(db);
     insertProducts(db, categoryIds);
     insertCoupons(db, now);
+    insertSampleOrders(db, { adminId: userIds.get(ADMIN_EMAIL), now });
   })();
 
   return {
@@ -106,6 +109,7 @@ export function seedDatabase(db, now = new Date()) {
     categories: db.prepare("SELECT COUNT(*) AS n FROM categories").get().n,
     products: db.prepare("SELECT COUNT(*) AS n FROM products").get().n,
     coupons: db.prepare("SELECT COUNT(*) AS n FROM coupons").get().n,
+    orders: db.prepare("SELECT COUNT(*) AS n FROM orders").get().n,
   };
 }
 
