@@ -1,8 +1,11 @@
 // Builds the Express application. Kept separate from server.js so tests can
 // import the app with Supertest without opening a port.
 
+import { join } from "node:path";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import express from "express";
+import helmet from "helmet";
 import config from "./config.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
@@ -37,6 +40,32 @@ import { createTokenService } from "./services/tokenService.js";
 
 const JSON_BODY_LIMIT = "100kb";
 
+// Helmet's defaults plus: product images are http(s) URLs typed in by the admin, and the
+// production site may run on plain http (localhost), where "upgrade-insecure-requests" would
+// break every script and style.
+const SECURITY_HEADERS = {
+  contentSecurityPolicy: {
+    directives: {
+      "img-src": ["'self'", "data:", "https:", "http:"],
+      "upgrade-insecure-requests": null,
+    },
+  },
+};
+
+// Serves the built client and answers every other GET with index.html, so the single-page
+// app's own routes (/products/3, /admin/orders ...) also work on a page reload.
+function serveClient(app, clientDist) {
+  const indexHtml = join(clientDist, "index.html");
+  app.use(express.static(clientDist));
+  app.use((req, res, next) => {
+    if (req.method !== "GET") {
+      next();
+      return;
+    }
+    res.sendFile(indexHtml, (error) => error && next());
+  });
+}
+
 /**
  * @param {object} options
  * @param {import("better-sqlite3").Database} options.db open database (required)
@@ -60,6 +89,9 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
 
   const app = express();
 
+  app.use(helmet(SECURITY_HEADERS));
+  // Only the client's own origin may call the API from a browser, and with its cookie.
+  app.use("/api", cors({ origin: settings.clientOrigin, credentials: true }));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
 
@@ -130,6 +162,9 @@ export function createApp({ db, authRateLimit, ...overrides } = {}) {
   );
 
   app.use("/api", notFound);
+  if (settings.isProduction) {
+    serveClient(app, settings.clientDist);
+  }
   app.use(errorHandler);
 
   return app;

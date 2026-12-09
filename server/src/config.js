@@ -1,6 +1,8 @@
 // Reads every setting from environment variables in one place.
 // Values come from server/.env (loaded by `node --env-file-if-exists=.env`).
 
+import { fileURLToPath } from "node:url";
+
 const DEFAULT_PORT = 3000;
 const BCRYPT_COST = 12;
 const PLACEHOLDER_JWT_SECRET = "change-me";
@@ -12,6 +14,8 @@ const config = Object.freeze({
   jwtSecret: process.env.JWT_SECRET ?? "",
   dbFile: process.env.DB_FILE ?? "data/bakkal.db",
   clientOrigin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+  // The built client, served by Express in production (npm run build creates it).
+  clientDist: fileURLToPath(new URL("../../client/dist", import.meta.url)),
   bcryptCost: BCRYPT_COST,
 });
 
