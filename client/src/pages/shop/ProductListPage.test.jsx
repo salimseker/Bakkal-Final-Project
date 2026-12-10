@@ -70,7 +70,7 @@ describe("ProductListPage", () => {
     expect(screen.getByText("Loading products…")).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Product 1" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Product 2" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("2 products");
+    expect(screen.getByText("2 products")).toHaveAttribute("role", "status");
     expect(screen.getByRole("heading", { level: 1, name: "Products" })).toBeInTheDocument();
   });
 

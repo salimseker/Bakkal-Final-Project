@@ -1,7 +1,9 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
+import { act } from "react";
 import { describe, expect, test, vi } from "vitest";
+import { useCartStore } from "../../store/cartStore.js";
 import { createAuth, renderWithProviders } from "../../test/renderWithProviders.jsx";
 import NavBar from "./NavBar.jsx";
 
@@ -72,5 +74,22 @@ describe("NavBar", () => {
     await userEvent.type(screen.getByRole("searchbox", { name: "Search products" }), " milk {Enter}");
 
     expect(screen.getByTestId("location")).toHaveTextContent("/products?q=milk");
+  });
+
+  test("the cart badge shows the number of products in the cart", () => {
+    useCartStore.setState({ items: [] });
+    renderWithProviders(<NavBar />);
+    const cartLink = screen.getByRole("link", { name: /^Cart/ });
+    expect(cartLink).toHaveAccessibleName("Cart");
+
+    act(() => {
+      useCartStore.getState().add({ id: 4, name: "Bread", price: 1500, discountPrice: null, stock: 9 }, 3);
+      useCartStore.getState().add({ id: 5, name: "Eggs", price: 6000, discountPrice: null, stock: 9 });
+    });
+    expect(cartLink).toHaveAccessibleName("Cart, 2 products");
+
+    act(() => useCartStore.getState().remove(5));
+    expect(cartLink).toHaveAccessibleName("Cart, 1 product");
+    useCartStore.setState({ items: [] });
   });
 });

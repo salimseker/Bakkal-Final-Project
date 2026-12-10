@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
+import { useCartStore } from "../../store/cartStore.js";
 import PriceTag from "./PriceTag.jsx";
 import ProductCard from "./ProductCard.jsx";
 import StockBadge from "./StockBadge.jsx";
@@ -85,5 +87,19 @@ describe("ProductCard", () => {
 
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector(".product-image--placeholder")).toBeInTheDocument();
+  });
+
+  test("Add to cart becomes a stepper and an out-of-stock card has no cart control", async () => {
+    useCartStore.setState({ items: [] });
+    const { unmount } = renderCard();
+    await userEvent.click(screen.getByRole("button", { name: "Add to cart: Whole Milk 1 L" }));
+
+    expect(screen.getByRole("group", { name: "Quantity of Whole Milk 1 L" })).toHaveTextContent("1");
+    expect(useCartStore.getState().items).toHaveLength(1);
+    unmount();
+
+    renderCard({ ...MILK, id: 18, stock: 0, stockStatus: "out" });
+    expect(screen.queryByRole("button", { name: /add to cart/i })).not.toBeInTheDocument();
+    useCartStore.setState({ items: [] });
   });
 });

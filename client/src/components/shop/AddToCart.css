@@ -1,0 +1,11 @@
+.add-to-cart {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.add-to-cart__limit {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

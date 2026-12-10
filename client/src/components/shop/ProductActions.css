@@ -5,17 +5,6 @@
   gap: var(--space-3);
 }
 
-.product-actions__form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-}
-
-.product-actions__quantity {
-  width: 120px;
-}
-
 .product-actions__out {
   margin: 0;
   padding: var(--space-3) var(--space-4);
