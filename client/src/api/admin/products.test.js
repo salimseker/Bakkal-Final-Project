@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   createAdminProduct,
+  deleteAdminProduct,
   getAdminProduct,
   listAdminProducts,
   replaceAdminProduct,
@@ -73,5 +74,15 @@ describe("product create, replace and load", () => {
     mockFetch({ data: { id: 5, name: "Ayran", related: [{ id: 6 }] } });
 
     await expect(getAdminProduct(5)).resolves.toEqual({ id: 5, name: "Ayran" });
+  });
+});
+
+describe("deleteAdminProduct", () => {
+  test("sends DELETE and throws PRODUCT_HAS_ORDERS", async () => {
+    const fetchMock = mockFetch({ error: { code: "PRODUCT_HAS_ORDERS", message: "In orders." } }, 409);
+
+    await expect(deleteAdminProduct(4)).rejects.toMatchObject({ code: "PRODUCT_HAS_ORDERS" });
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/products/4");
+    expect(fetchMock.mock.calls[0][1].method).toBe("DELETE");
   });
 });

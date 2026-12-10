@@ -48,3 +48,8 @@ export async function getAdminProduct(id, { signal } = {}) {
   const { related: _related, ...product } = data;
   return product;
 }
+
+/** DELETE /api/admin/products/:id. 409 PRODUCT_HAS_ORDERS when the product is in any order. */
+export async function deleteAdminProduct(id) {
+  await request(`${PRODUCTS_PATH}/${id}`, { method: "DELETE" });
+}
