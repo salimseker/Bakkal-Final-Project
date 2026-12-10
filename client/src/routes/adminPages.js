@@ -9,3 +9,4 @@ export const AdminNotFoundPage = lazy(() => import("../pages/admin/AdminNotFound
 export const ProductsPage = lazy(() => import("../pages/admin/ProductsPage.jsx"));
 export const LowStockPage = lazy(() => import("../pages/admin/LowStockPage.jsx"));
 export const CategoriesPage = lazy(() => import("../pages/admin/CategoriesPage.jsx"));
+export const ProductFormPage = lazy(() => import("../pages/admin/ProductFormPage.jsx"));
