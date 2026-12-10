@@ -10,3 +10,4 @@ export const ProductsPage = lazy(() => import("../pages/admin/ProductsPage.jsx")
 export const LowStockPage = lazy(() => import("../pages/admin/LowStockPage.jsx"));
 export const CategoriesPage = lazy(() => import("../pages/admin/CategoriesPage.jsx"));
 export const ProductFormPage = lazy(() => import("../pages/admin/ProductFormPage.jsx"));
+export const CouponsPage = lazy(() => import("../pages/admin/CouponsPage.jsx"));
