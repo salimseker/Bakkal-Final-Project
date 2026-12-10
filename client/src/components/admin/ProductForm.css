@@ -1,0 +1,132 @@
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 880px;
+}
+
+.product-form__section {
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.product-form__legend {
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* One column on phones, two from 600px. */
+.product-form__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 600px) {
+  .product-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-form__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.product-form__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  font-weight: var(--font-weight-medium);
+}
+
+.product-form__check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-primary);
+}
+
+.product-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.image-preview {
+  margin: 0;
+}
+
+.image-preview img {
+  display: block;
+  max-width: 200px;
+  max-height: 200px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  object-fit: contain;
+}
+
+.image-preview--empty {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Barcode box and "Look up" side by side; the button lines up with the input. */
+.barcode-lookup__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.barcode-lookup__field {
+  flex: 1 1 240px;
+}
+
+.barcode-lookup__row > .btn {
+  margin-top: calc(var(--font-size-sm) * 1.5 + var(--space-1));
+}
+
+.barcode-lookup__notice {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.barcode-lookup__notice:empty {
+  display: none;
+}
+
+.barcode-lookup__notice--error {
+  color: var(--color-danger-text);
+}
+
+.delete-product {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 880px;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-danger-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.delete-product__title {
+  font-size: var(--font-size-md);
+}
+
+.delete-product__text {
+  color: var(--color-text-muted);
+}
+
+.delete-product__notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
