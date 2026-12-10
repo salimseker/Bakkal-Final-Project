@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import {
   CART_STORAGE_KEY,
   selectCartCount,
+  selectIsCartFull,
   selectQuantityOf,
   selectSubtotal,
   useCartStore,
@@ -26,7 +27,7 @@ function savedCart() {
 
 beforeEach(() => {
   localStorage.clear();
-  useCartStore.setState({ items: [] });
+  useCartStore.setState({ items: [], couponCode: null });
 });
 
 describe("cartStore", () => {
@@ -86,13 +87,28 @@ describe("cartStore", () => {
     expect(cart().items.map((item) => item.productId)).toEqual([17]);
   });
 
-  test("remove and clear", () => {
+  test("remove and clear (clear also drops the coupon)", () => {
     cart().add(BREAD);
     cart().add(MILK);
+    cart().setCouponCode("WELCOME10");
     cart().remove(4);
     expect(cart().items.map((item) => item.productId)).toEqual([17]);
     cart().clear();
     expect(cart().items).toEqual([]);
+    expect(cart().couponCode).toBeNull();
+  });
+
+  test("the effective price of the API wins when it is sent", () => {
+    cart().add({ ...MILK, effectivePrice: 4100 });
+    expect(cart().items[0].price).toBe(4100);
+  });
+
+  test("a cart holds at most 50 different products", () => {
+    for (let id = 1; id <= 51; id += 1) cart().add({ ...BREAD, id });
+    expect(cart().items).toHaveLength(50);
+    expect(selectIsCartFull(cart())).toBe(true);
+    cart().add({ ...BREAD, id: 1 });
+    expect(selectQuantityOf(1)(cart())).toBe(2);
   });
 
   test("count is the number of products and subtotal is in kuruş", () => {
@@ -124,7 +140,8 @@ describe("cartStore", () => {
 
   test("the cart is saved in localStorage under bakkal-cart", () => {
     cart().add(BREAD, 2);
-    expect(savedCart().state).toEqual({ items: cart().items });
+    cart().setCouponCode("WELCOME10");
+    expect(savedCart().state).toEqual({ items: cart().items, couponCode: "WELCOME10" });
     expect(savedCart().version).toBe(1);
   });
 
