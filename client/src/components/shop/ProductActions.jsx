@@ -1,29 +1,13 @@
 // Buy box on the product detail page: the cart control ("Add to cart", then a
 // quantity stepper) and the favorite button. Out-of-stock products cannot be
-// added.
-// TODO(day 8): save the favorite with api/account.js.
+// added to the cart but can still be a favorite.
 
-import { useLocation, useNavigate } from "react-router";
-import { useAuth } from "../../hooks/useAuth.js";
-import { useToast } from "../../hooks/useToast.js";
-import { Button } from "../ui/index.js";
 import AddToCart from "./AddToCart.jsx";
+import FavoriteButton from "./FavoriteButton.jsx";
 import "./ProductActions.css";
 
 export default function ProductActions({ product }) {
-  const { user } = useAuth();
-  const toast = useToast();
-  const navigate = useNavigate();
-  const location = useLocation();
   const isOutOfStock = product.stock <= 0;
-
-  function handleFavorite() {
-    if (!user) {
-      navigate(`/login?next=${encodeURIComponent(location.pathname)}`);
-      return;
-    }
-    toast.info("Favorites are coming soon.");
-  }
 
   return (
     <div className="product-actions">
@@ -33,9 +17,7 @@ export default function ProductActions({ product }) {
         <AddToCart product={product} size="lg" />
       )}
 
-      <Button variant="secondary" onClick={handleFavorite} aria-pressed={false}>
-        <span aria-hidden="true">♡</span> Add to favorites
-      </Button>
+      <FavoriteButton product={product} variant="full" />
     </div>
   );
 }
