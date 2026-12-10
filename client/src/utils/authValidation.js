@@ -1,4 +1,4 @@
-// Client-side checks for the login and register forms. They mirror the
+// Client-side checks for the login, register and account forms. They mirror the
 // server's zod rules (API.md "Validation limits") so most mistakes are shown
 // before sending; the server still has the final word.
 // Each validator returns { field: message } with only the invalid fields.
@@ -72,5 +72,17 @@ export function validateRegister({ name, email, phone, password, confirmPassword
     phone: validatePhone(phone),
     password: validateNewPassword(password),
     confirmPassword: password === confirmPassword ? null : "Passwords do not match.",
+  });
+}
+
+export function validateProfile({ name, phone }) {
+  return collectErrors({ name: validateName(name), phone: validatePhone(phone) });
+}
+
+export function validatePasswordChange({ currentPassword, newPassword, confirmPassword }) {
+  return collectErrors({
+    currentPassword: currentPassword ? null : "Current password is required.",
+    newPassword: validateNewPassword(newPassword),
+    confirmPassword: newPassword === confirmPassword ? null : "Passwords do not match.",
   });
 }
