@@ -22,6 +22,7 @@ const BARCODE_PATTERN = /^\d{8,14}$/;
 
 /** Field names in the order they appear on the form (first error gets focus). */
 export const PRODUCT_FIELD_ORDER = Object.freeze([
+  "barcode",
   "name",
   "brand",
   "categoryId",
@@ -31,7 +32,6 @@ export const PRODUCT_FIELD_ORDER = Object.freeze([
   "discountPrice",
   "stock",
   "lowStockThreshold",
-  "barcode",
   "imageUrl",
 ]);
 

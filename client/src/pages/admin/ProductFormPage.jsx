@@ -1,10 +1,12 @@
 // /admin/products/new and /admin/products/:id/edit. Loads the categories (and
 // the product when editing), then shows ProductForm. After saving it goes back
-// to the product list with a toast.
+// to the product list with a toast. When editing, the product can also be
+// deleted (or hidden, when it was ordered) from here.
 
 import { Link, useNavigate, useParams } from "react-router";
 import { createAdminProduct, getAdminProduct, replaceAdminProduct } from "../../api/admin/products.js";
 import { listCategories } from "../../api/catalog.js";
+import DeleteProductSection from "../../components/admin/DeleteProductSection.jsx";
 import ProductForm from "../../components/admin/ProductForm.jsx";
 import { EMPTY_PRODUCT_FORM, productToFormValues } from "../../components/admin/productFormValues.js";
 import { EmptyState, ErrorMessage, Spinner, buttonClassName } from "../../components/ui/index.js";
@@ -58,15 +60,20 @@ function FormBody({ productId, data }) {
     navigate(PRODUCTS_PATH);
   }
 
+  const backToList = () => navigate(PRODUCTS_PATH);
+
   return (
-    <ProductForm
-      initialValues={data.product ? productToFormValues(data.product) : EMPTY_PRODUCT_FORM}
-      categories={data.categories ?? []}
-      submitLabel={productId ? "Save changes" : "Create product"}
-      onSubmit={(body) => (productId ? replaceAdminProduct(productId, body) : createAdminProduct(body))}
-      onSaved={handleSaved}
-      cancelTo={PRODUCTS_PATH}
-    />
+    <>
+      <ProductForm
+        initialValues={data.product ? productToFormValues(data.product) : EMPTY_PRODUCT_FORM}
+        categories={data.categories ?? []}
+        submitLabel={productId ? "Save changes" : "Create product"}
+        onSubmit={(body) => (productId ? replaceAdminProduct(productId, body) : createAdminProduct(body))}
+        onSaved={handleSaved}
+        cancelTo={PRODUCTS_PATH}
+      />
+      {data.product && <DeleteProductSection product={data.product} onDeleted={backToList} onHidden={backToList} />}
+    </>
   );
 }
 

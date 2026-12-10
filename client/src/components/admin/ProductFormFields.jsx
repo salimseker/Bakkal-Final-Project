@@ -2,6 +2,7 @@
 // field errors and the change handler; names match the API body fields.
 
 import { Field } from "../ui/index.js";
+import BarcodeLookup from "./BarcodeLookup.jsx";
 import ImagePreview from "./ImagePreview.jsx";
 import {
   BRAND_MAX_LENGTH,
@@ -146,19 +147,17 @@ export function PriceStockFields({ values, errors, onChange }) {
   );
 }
 
-export function BarcodeImageFields({ values, errors, onChange }) {
+export function BarcodeFields({ values, errors, onChange, onBarcodeFound }) {
   return (
-    <Section title="Barcode, image and visibility">
-      <Field
-        label="Barcode"
-        name="barcode"
-        value={values.barcode}
-        onChange={onChange}
-        error={errors.barcode}
-        inputMode="numeric"
-        autoComplete="off"
-        hint="Optional, 8 to 14 digits, unique"
-      />
+    <Section title="Barcode">
+      <BarcodeLookup value={values.barcode} error={errors.barcode} onChange={onChange} onFound={onBarcodeFound} />
+    </Section>
+  );
+}
+
+export function ImageVisibilityFields({ values, errors, onChange }) {
+  return (
+    <Section title="Image and visibility">
       <Field
         label="Image URL"
         name="imageUrl"

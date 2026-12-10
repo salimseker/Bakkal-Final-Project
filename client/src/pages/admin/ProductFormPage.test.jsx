@@ -1,8 +1,15 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { createAdminProduct, getAdminProduct, replaceAdminProduct } from "../../api/admin/products.js";
+import { lookupBarcode } from "../../api/admin/barcode.js";
+import {
+  createAdminProduct,
+  deleteAdminProduct,
+  getAdminProduct,
+  replaceAdminProduct,
+  updateAdminProduct,
+} from "../../api/admin/products.js";
 import { listCategories } from "../../api/catalog.js";
 import { ApiError } from "../../api/http.js";
 import { renderWithProviders } from "../../test/renderWithProviders.jsx";
@@ -12,7 +19,10 @@ vi.mock("../../api/admin/products.js", () => ({
   createAdminProduct: vi.fn(),
   replaceAdminProduct: vi.fn(),
   getAdminProduct: vi.fn(),
+  deleteAdminProduct: vi.fn(),
+  updateAdminProduct: vi.fn(),
 }));
+vi.mock("../../api/admin/barcode.js", () => ({ lookupBarcode: vi.fn() }));
 vi.mock("../../api/catalog.js", () => ({ listCategories: vi.fn() }));
 
 const DAIRY = { id: 2, name: "Dairy & Eggs", slug: "dairy-eggs", icon: "🥛", productCount: 8 };
@@ -181,5 +191,115 @@ describe("ProductFormPage: edit product", () => {
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByRole("heading", { name: "Edit Whole Milk 1 L" })).toBeInTheDocument();
+  });
+});
+
+describe("ProductFormPage: barcode lookup", () => {
+  const LOOKUP = { barcode: "8690000000017", name: "Ayran", brand: "Sütaş", quantity: "1 L", imageUrl: null };
+
+  test("fills the empty fields from the barcode", async () => {
+    lookupBarcode.mockResolvedValue(LOOKUP);
+    renderPage("/admin/products/new");
+    await userEvent.type(await screen.findByLabelText(/^barcode/i), "8690000000017");
+
+    await userEvent.click(screen.getByRole("button", { name: "Look up" }));
+
+    expect(lookupBarcode).toHaveBeenCalledWith("8690000000017");
+    expect(await screen.findByText("Found Ayran. Check the filled fields before saving.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^name/i)).toHaveValue("Ayran 1 L");
+    expect(screen.getByLabelText(/^brand/i)).toHaveValue("Sütaş");
+  });
+
+  test("asks before replacing a typed name and can keep it", async () => {
+    lookupBarcode.mockResolvedValue(LOOKUP);
+    renderPage("/admin/products/new");
+    await userEvent.type(await screen.findByLabelText(/^name/i), "My ayran");
+    await userEvent.type(screen.getByLabelText(/^barcode/i), "8690000000017{Enter}");
+
+    expect(await screen.findByRole("alertdialog", { name: "Replace what you typed?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep mine" }));
+
+    expect(screen.getByLabelText(/^name/i)).toHaveValue("My ayran");
+    expect(screen.getByLabelText(/^brand/i)).toHaveValue("Sütaş");
+    expect(createAdminProduct).not.toHaveBeenCalled();
+  });
+
+  test("replaces typed values after confirming", async () => {
+    lookupBarcode.mockResolvedValue(LOOKUP);
+    renderPage("/admin/products/new");
+    await userEvent.type(await screen.findByLabelText(/^name/i), "My ayran");
+    await userEvent.type(screen.getByLabelText(/^barcode/i), "8690000000017");
+    await userEvent.click(screen.getByRole("button", { name: "Look up" }));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Replace" }));
+
+    expect(screen.getByLabelText(/^name/i)).toHaveValue("Ayran 1 L");
+  });
+
+  test.each([
+    ["BARCODE_NOT_FOUND", 404, /No product was found for this barcode\. Fill in the fields by hand\./],
+    ["EXTERNAL_API_TIMEOUT", 504, /did not answer in time/],
+    ["EXTERNAL_API_ERROR", 502, /not available right now/],
+  ])("explains %s and leaves the form to the admin", async (code, status, message) => {
+    lookupBarcode.mockRejectedValue(new ApiError({ status, code, message: "Server message." }));
+    renderPage("/admin/products/new");
+    await userEvent.type(await screen.findByLabelText(/^barcode/i), "8690000000017");
+
+    await userEvent.click(screen.getByRole("button", { name: "Look up" }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^name/i)).toHaveValue("");
+  });
+
+  test("does not ask the server for a code that is not 8 to 14 digits", async () => {
+    renderPage("/admin/products/new");
+    await userEvent.type(await screen.findByLabelText(/^barcode/i), "1234");
+
+    await userEvent.click(screen.getByRole("button", { name: "Look up" }));
+
+    expect(screen.getByText("Enter 8 to 14 digits first.")).toBeInTheDocument();
+    expect(lookupBarcode).not.toHaveBeenCalled();
+  });
+});
+
+describe("ProductFormPage: delete", () => {
+  async function openDeleteDialog() {
+    getAdminProduct.mockResolvedValue(MILK);
+    renderPage("/admin/products/17/edit");
+    await userEvent.click(await screen.findByRole("button", { name: "Delete product" }));
+    return screen.getByRole("alertdialog", { name: "Delete Whole Milk 1 L?" });
+  }
+
+  test("deletes a product after the confirmation and goes back to the list", async () => {
+    deleteAdminProduct.mockResolvedValue();
+    const dialog = await openDeleteDialog();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete product" }));
+
+    expect(deleteAdminProduct).toHaveBeenCalledWith(17);
+    expect(await screen.findByRole("heading", { name: "Product list" })).toBeInTheDocument();
+    expect(screen.getByText("Whole Milk 1 L was deleted.")).toBeInTheDocument();
+  });
+
+  test("offers to hide a product that appears in orders", async () => {
+    deleteAdminProduct.mockRejectedValue(
+      new ApiError({ status: 409, code: "PRODUCT_HAS_ORDERS", message: "This product appears in orders." }),
+    );
+    updateAdminProduct.mockResolvedValue({ ...MILK, isActive: false });
+    const dialog = await openDeleteDialog();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete product" }));
+    expect(await screen.findByText(/appears in orders, so it cannot be deleted/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Hide product" }));
+
+    expect(updateAdminProduct).toHaveBeenCalledWith(17, { isActive: false });
+    expect(await screen.findByText("Whole Milk 1 L is now hidden from the shop.")).toBeInTheDocument();
+  });
+
+  test("is not offered on the new product page", async () => {
+    renderPage("/admin/products/new");
+    await screen.findByLabelText(/^name/i);
+
+    expect(screen.queryByRole("button", { name: "Delete product" })).not.toBeInTheDocument();
   });
 });
