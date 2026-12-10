@@ -1,0 +1,59 @@
+/* The intro is the only child of the toolbar here: let it use the full width. */
+.coupons-page .coupons-page__intro {
+  max-width: none;
+  color: var(--color-text-muted);
+}
+
+.coupon-code {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+.coupon-muted {
+  color: var(--color-text-muted);
+}
+
+.coupon-expiry {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.coupon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Dialog form: one column on phones, two from 480px. */
+.coupon-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 480px) {
+  .coupon-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .coupon-form__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.coupon-form__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  font-weight: var(--font-weight-medium);
+}
+
+.coupon-form__check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-primary);
+}
