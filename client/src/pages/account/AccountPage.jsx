@@ -1,8 +1,9 @@
-// /account (customers only): profile (name, phone) and password change.
-// TODO(day 9): add the address section (AddressCard, AddressForm).
+// /account (customers only): profile (name, phone), password change and the
+// saved delivery addresses.
 
-import ProfileForm from "./ProfileForm.jsx";
+import AddressSection from "./AddressSection.jsx";
 import PasswordForm from "./PasswordForm.jsx";
+import ProfileForm from "./ProfileForm.jsx";
 import "./AccountPages.css";
 
 export default function AccountPage() {
@@ -14,6 +15,7 @@ export default function AccountPage() {
       <div className="account-page__sections">
         <ProfileForm />
         <PasswordForm />
+        <AddressSection />
       </div>
     </div>
   );

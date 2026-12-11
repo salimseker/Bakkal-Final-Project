@@ -1,0 +1,36 @@
+.checkout-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.checkout-page__title {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+}
+
+.checkout-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.checkout-page__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .checkout-page__layout > .cart-summary {
+    position: sticky;
+    top: var(--space-5);
+  }
+}
+
+@media (max-width: 899px) {
+  .checkout-page__layout {
+    grid-template-columns: 1fr;
+  }
+}
