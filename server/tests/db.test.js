@@ -135,9 +135,11 @@ describe("CHECK constraints", () => {
   });
 });
 
+const FAST_SEED = { bcryptCost: 4 }; // the real cost makes hashing slow
+
 describe("seed data", () => {
   test("creates the demo users, categories, products and coupons", () => {
-    const counts = seedDatabase(db);
+    const counts = seedDatabase(db, new Date(), FAST_SEED);
 
     expect(counts.users).toBe(3);
     expect(counts.addresses).toBe(4);
@@ -147,7 +149,7 @@ describe("seed data", () => {
   });
 
   test("has one admin and two customers with a default address each", () => {
-    seedDatabase(db);
+    seedDatabase(db, new Date(), FAST_SEED);
 
     const roles = db.prepare("SELECT role, COUNT(*) AS n FROM users GROUP BY role").all();
     expect(roles).toEqual([
@@ -163,13 +165,13 @@ describe("seed data", () => {
   });
 
   test("stores bcrypt hashes, never plain passwords", () => {
-    seedDatabase(db);
+    seedDatabase(db, new Date(), FAST_SEED);
     const hashes = db.prepare("SELECT password_hash FROM users").all();
     expect(hashes.every((row) => row.password_hash.startsWith("$2"))).toBe(true);
   });
 
   test("covers sale prices, low stock, out of stock and hidden products", () => {
-    seedDatabase(db);
+    seedDatabase(db, new Date(), FAST_SEED);
     const count = (where) =>
       db.prepare(`SELECT COUNT(*) AS n FROM products WHERE ${where}`).get().n;
 
@@ -180,7 +182,7 @@ describe("seed data", () => {
   });
 
   test("every category has between 6 and 9 products", () => {
-    seedDatabase(db);
+    seedDatabase(db, new Date(), FAST_SEED);
     const rows = db
       .prepare("SELECT category_id, COUNT(*) AS n FROM products GROUP BY category_id")
       .all();
@@ -194,7 +196,7 @@ describe("seed data", () => {
 
   test("has one expired coupon and two usable ones", () => {
     const now = new Date("2026-12-03T10:00:00Z");
-    seedDatabase(db, now);
+    seedDatabase(db, now, FAST_SEED);
 
     const coupons = db.prepare("SELECT code, expires_at FROM coupons ORDER BY id").all();
     const expired = coupons.filter((c) => new Date(c.expires_at) < now).map((c) => c.code);

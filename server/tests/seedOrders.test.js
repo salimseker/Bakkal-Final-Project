@@ -5,6 +5,7 @@ import { createStatsRepo } from "../src/repositories/statsRepo.js";
 import { createStatsService } from "../src/services/statsService.js";
 
 const NOW = new Date("2026-12-14T09:00:00.000Z");
+const FAST_SEED = { bcryptCost: 4 }; // the real cost makes hashing slow
 const STATUSES = ["received", "preparing", "on_the_way", "delivered", "cancelled"];
 
 let db;
@@ -15,7 +16,7 @@ beforeEach(() => {
   // The statistics read the current date; keep it equal to the date the orders were made for.
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   db = createDatabase(IN_MEMORY);
-  seedDatabase(db, NOW);
+  seedDatabase(db, NOW, FAST_SEED);
 });
 
 afterEach(() => {
@@ -75,7 +76,7 @@ describe("seeded sample orders", () => {
 
   test("seeding twice gives the same orders", () => {
     const again = createDatabase(IN_MEMORY);
-    seedDatabase(again, NOW);
+    seedDatabase(again, NOW, FAST_SEED);
 
     const read = (database) => database.prepare("SELECT * FROM orders ORDER BY id").all();
     expect(read(again)).toEqual(read(db));
