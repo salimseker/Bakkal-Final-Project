@@ -22,14 +22,14 @@ const BCRYPT_COST = 12;
 const ADMIN_EMAIL = USERS.find((user) => user.role === "admin").email;
 const SQLITE_SIDE_FILES = ["-wal", "-shm"];
 
-function insertUsers(db) {
+function insertUsers(db, bcryptCost) {
   const insert = db.prepare(
     "INSERT INTO users (name, email, password_hash, phone, role) VALUES (?, ?, ?, ?, ?)",
   );
   const idsByEmail = new Map();
   for (const user of USERS) {
     const password = user.role === "admin" ? ADMIN_PASSWORD : CUSTOMER_PASSWORD;
-    const hash = bcrypt.hashSync(password, BCRYPT_COST);
+    const hash = bcrypt.hashSync(password, bcryptCost);
     const { lastInsertRowid } = insert.run(user.name, user.email, hash, user.phone, user.role);
     idsByEmail.set(user.email, Number(lastInsertRowid));
   }
@@ -91,11 +91,12 @@ function insertCoupons(db, now) {
 /**
  * Fills an already-created (empty) database with the demo data.
  * Runs in one transaction: either everything is inserted or nothing is.
+ * Tests pass a low bcryptCost, because the real cost (12) makes hashing slow.
  * Returns the number of rows per table, handy for logging and tests.
  */
-export function seedDatabase(db, now = new Date()) {
+export function seedDatabase(db, now = new Date(), { bcryptCost = BCRYPT_COST } = {}) {
   db.transaction(() => {
-    const userIds = insertUsers(db);
+    const userIds = insertUsers(db, bcryptCost);
     insertAddresses(db, userIds);
     const categoryIds = insertCategories(db);
     insertProducts(db, categoryIds);

@@ -429,7 +429,7 @@ describe("GET /api/products/:id", () => {
 describe("catalog on the demo seed data", () => {
   test("shows the 60 visible products of the seed and hides the 2 inactive ones", async () => {
     const seeded = createDatabase(IN_MEMORY);
-    seedDatabase(seeded);
+    seedDatabase(seeded, new Date(), { bcryptCost: 4 });
     const seededApp = createApp({ db: seeded, jwtSecret: "test-secret" });
 
     const products = await request(seededApp).get("/api/products?limit=48&page=2");
