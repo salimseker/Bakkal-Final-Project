@@ -10,6 +10,7 @@ export const ComingSoonPage = lazy(() => import("../pages/shop/ComingSoonPage.js
 export const ProductListPage = lazy(() => import("../pages/shop/ProductListPage.jsx"));
 export const ProductDetailPage = lazy(() => import("../pages/shop/ProductDetailPage.jsx"));
 export const CartPage = lazy(() => import("../pages/shop/CartPage.jsx"));
+export const CheckoutPage = lazy(() => import("../pages/shop/CheckoutPage.jsx"));
 export const FavoritesPage = lazy(() => import("../pages/account/FavoritesPage.jsx"));
 export const AccountPage = lazy(() => import("../pages/account/AccountPage.jsx"));
 

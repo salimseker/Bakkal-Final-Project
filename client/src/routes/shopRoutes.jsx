@@ -10,6 +10,7 @@ import MainLayout from "../layouts/MainLayout.jsx";
 import {
   AccountPage,
   CartPage,
+  CheckoutPage,
   ComingSoonPage,
   FavoritesPage,
   HomePage,
@@ -20,7 +21,7 @@ import {
   RegisterPage,
 } from "./shopPages.js";
 
-// TODO(days 9–11): replace each ComingSoonPage with the real page.
+// TODO(days 10–11): replace each ComingSoonPage with the real page.
 function comingSoon(title) {
   return <ComingSoonPage title={title} />;
 }
@@ -38,7 +39,7 @@ const shopRoutes = (
     </Route>
 
     <Route element={<ProtectedRoute />}>
-      <Route path="/checkout" element={comingSoon("Checkout")} />
+      <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/orders" element={comingSoon("My orders")} />
       <Route path="/orders/:id" element={comingSoon("Order")} />
       <Route path="/favorites" element={<FavoritesPage />} />
