@@ -29,6 +29,12 @@ export function errorHandler(err, req, res, next) {
     return;
   }
 
+  // express.json() sets this type when the body is bigger than the limit.
+  if (err.type === "entity.too.large") {
+    sendError(res, 413, "PAYLOAD_TOO_LARGE", "The request body is too large.");
+    return;
+  }
+
   console.error(err);
   sendError(res, 500, "INTERNAL_ERROR", "Something went wrong. Please try again.");
 }
