@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { renderWithProviders } from "../../test/renderWithProviders.jsx";
 import ProductListPage from "./ProductListPage.jsx";
 
 const CATEGORIES = [{ id: 2, name: "Dairy & Eggs", slug: "dairy-eggs", icon: "🥛", productCount: 9 }];
@@ -50,11 +51,12 @@ function CurrentLocation() {
 }
 
 function renderPage(route = "/products") {
-  return render(
-    <MemoryRouter initialEntries={[route]}>
+  return renderWithProviders(
+    <>
       <ProductListPage />
       <CurrentLocation />
-    </MemoryRouter>,
+    </>,
+    { route },
   );
 }
 

@@ -8,7 +8,10 @@ import GuestRoute from "../components/shop/GuestRoute.jsx";
 import ProtectedRoute from "../components/shop/ProtectedRoute.jsx";
 import MainLayout from "../layouts/MainLayout.jsx";
 import {
+  AccountPage,
+  CartPage,
   ComingSoonPage,
+  FavoritesPage,
   HomePage,
   LoginPage,
   NotFoundPage,
@@ -17,7 +20,7 @@ import {
   RegisterPage,
 } from "./shopPages.js";
 
-// TODO(days 7–11): replace each ComingSoonPage with the real page.
+// TODO(days 9–11): replace each ComingSoonPage with the real page.
 function comingSoon(title) {
   return <ComingSoonPage title={title} />;
 }
@@ -27,7 +30,7 @@ const shopRoutes = (
     <Route path="/" element={<HomePage />} />
     <Route path="/products" element={<ProductListPage />} />
     <Route path="/products/:id" element={<ProductDetailPage />} />
-    <Route path="/cart" element={comingSoon("Your cart")} />
+    <Route path="/cart" element={<CartPage />} />
 
     <Route element={<GuestRoute />}>
       <Route path="/login" element={<LoginPage />} />
@@ -38,8 +41,8 @@ const shopRoutes = (
       <Route path="/checkout" element={comingSoon("Checkout")} />
       <Route path="/orders" element={comingSoon("My orders")} />
       <Route path="/orders/:id" element={comingSoon("Order")} />
-      <Route path="/favorites" element={comingSoon("Favorites")} />
-      <Route path="/account" element={comingSoon("My account")} />
+      <Route path="/favorites" element={<FavoritesPage />} />
+      <Route path="/account" element={<AccountPage />} />
     </Route>
 
     <Route path="*" element={<NotFoundPage />} />

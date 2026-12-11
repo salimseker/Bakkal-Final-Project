@@ -9,10 +9,20 @@
   box-shadow: var(--shadow-md);
 }
 
+.product-card__media {
+  position: relative;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
 .product-card__image-link {
   position: relative;
   display: block;
-  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.product-card__media .favorite-button {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
 }
 
 .product-card__sale {

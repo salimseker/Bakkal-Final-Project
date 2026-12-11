@@ -43,6 +43,9 @@ export const SEARCH_DEBOUNCE_MS = 300;
 export const ORDER_REFRESH_INTERVAL_MS = 30_000;
 
 export const CART_STORAGE_KEY = "bakkal-cart";
+export const MAX_CART_ITEMS = 50; // different products in one cart (server limit)
+export const COUPON_CODE_MAX_LENGTH = 40;
+export const COUPON_CHECK_DEBOUNCE_MS = 400;
 
 // Validation limits mirrored from API.md so forms can warn before sending.
 export const NAME_MIN_LENGTH = 2;

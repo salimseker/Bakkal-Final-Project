@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
-import { describe, expect, test } from "vitest";
+import { Route, Routes, useLocation } from "react-router";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { useFavoritesStore } from "../../store/favoritesStore.js";
 import { useCartStore } from "../../store/cartStore.js";
 import PriceTag from "./PriceTag.jsx";
+import { createAuth, renderWithProviders } from "../../test/renderWithProviders.jsx";
 import ProductCard from "./ProductCard.jsx";
 import StockBadge from "./StockBadge.jsx";
 import { discountPercent, stockLabel } from "./productDisplay.js";
@@ -23,12 +25,8 @@ const MILK = {
   category: { id: 2, name: "Dairy & Eggs", slug: "dairy-eggs" },
 };
 
-function renderCard(product = MILK) {
-  return render(
-    <MemoryRouter>
-      <ProductCard product={product} />
-    </MemoryRouter>,
-  );
+function renderCard(product = MILK, options = {}) {
+  return renderWithProviders(<ProductCard product={product} />, options);
 }
 
 describe("productDisplay helpers", () => {
@@ -102,4 +100,53 @@ describe("ProductCard", () => {
     expect(screen.queryByRole("button", { name: /add to cart/i })).not.toBeInTheDocument();
     useCartStore.setState({ items: [] });
   });
+
+  test("the heart sends a guest to login and back", async () => {
+    function CurrentLocation() {
+      const location = useLocation();
+      return <p data-testid="location">{location.pathname + location.search}</p>;
+    }
+    renderWithProviders(
+      <Routes>
+        <Route path="/products" element={<ProductCard product={MILK} />} />
+        <Route path="*" element={<CurrentLocation />} />
+      </Routes>,
+      { route: "/products?category=dairy-eggs" },
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Favorite: Whole Milk 1 L" }));
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/login?next=%2Fproducts%3Fcategory%3Ddairy-eggs",
+    );
+  });
+
+  test("the heart toggles a favorite for a customer and undoes it when the server fails", async () => {
+    useFavoritesStore.getState().reset();
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { code: "INTERNAL_ERROR", message: "Something went wrong." } }), {
+          status: 500,
+        }),
+      );
+    renderCard(MILK, { auth: createAuth({ user: { id: 3, name: "Ayşe", role: "customer" } }) });
+    const heart = screen.getByRole("button", { name: "Favorite: Whole Milk 1 L" });
+    expect(heart).toHaveAttribute("aria-pressed", "false");
+
+    await userEvent.click(heart);
+    expect(heart).toHaveAttribute("aria-pressed", "true");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/favorites/17");
+    expect(fetchMock.mock.calls[0][1].method).toBe("PUT");
+    expect(await screen.findByText("Whole Milk 1 L was added to your favorites.")).toBeInTheDocument();
+
+    await userEvent.click(heart);
+    expect(await screen.findByText("Something went wrong.")).toBeInTheDocument();
+    expect(fetchMock.mock.calls[1][1].method).toBe("DELETE");
+    expect(heart).toHaveAttribute("aria-pressed", "true");
+    useFavoritesStore.getState().reset();
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });

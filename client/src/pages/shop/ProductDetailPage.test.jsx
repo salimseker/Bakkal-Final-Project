@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useCartStore } from "../../store/cartStore.js";
+import { useFavoritesStore } from "../../store/favoritesStore.js";
 import { createAuth, renderWithProviders } from "../../test/renderWithProviders.jsx";
 import ProductDetailPage from "./ProductDetailPage.jsx";
 
@@ -185,12 +186,19 @@ describe("ProductDetailPage", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/login?next=%2Fproducts%2F17");
   });
 
-  test("the favorite button stays on the page for a logged-in customer", async () => {
-    mockProduct(() => json({ data: MILK }));
+  test("a customer saves the product as a favorite", async () => {
+    useFavoritesStore.getState().reset();
+    const fetchMock = mockProduct((url) => (url === "/api/products/17" ? json({ data: MILK }) : new Response(null, { status: 204 })));
     renderDetail("/products/17", { auth: createAuth({ user: { id: 3, name: "Ayşe", role: "customer" } }) });
 
-    await userEvent.click(await screen.findByRole("button", { name: /add to favorites/i }));
+    const favorite = await screen.findByRole("button", { name: /add to favorites/i });
+    expect(favorite).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(favorite);
 
+    expect(screen.getByRole("button", { name: /in your favorites/i })).toHaveAttribute("aria-pressed", "true");
+    expect(fetchMock).toHaveBeenCalledWith("/api/favorites/17", expect.objectContaining({ method: "PUT" }));
     expect(screen.getByTestId("location")).toHaveTextContent("/products/17");
+    expect(useFavoritesStore.getState().products[0]).not.toHaveProperty("related");
+    useFavoritesStore.getState().reset();
   });
 });

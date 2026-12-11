@@ -1,10 +1,17 @@
 // Cart control for one product, used on product cards and the detail page:
 // an "Add to cart" button, which becomes a QuantityStepper once the product is
-// in the cart. Renders nothing for an out-of-stock product. Focus moves between
-// the button and the stepper so keyboard users never lose their place.
+// in the cart. Renders nothing for an out-of-stock product, and a note instead
+// of the button when the cart is full. Focus moves between the button and the
+// stepper so keyboard users never lose their place.
 
 import { useEffect, useRef, useState } from "react";
-import { maxQuantityFor, selectQuantityOf, useCartStore } from "../../store/cartStore.js";
+import {
+  maxQuantityFor,
+  selectIsCartFull,
+  selectQuantityOf,
+  useCartStore,
+} from "../../store/cartStore.js";
+import { MAX_CART_ITEMS } from "../../utils/constants.js";
 import { Button } from "../ui/index.js";
 import QuantityStepper from "./QuantityStepper.jsx";
 import "./AddToCart.css";
@@ -17,6 +24,7 @@ function statusText(name, quantity, max) {
 
 export default function AddToCart({ product, size = "md" }) {
   const quantity = useCartStore(selectQuantityOf(product.id));
+  const isCartFull = useCartStore(selectIsCartFull);
   const add = useCartStore((state) => state.add);
   const setQuantity = useCartStore((state) => state.setQuantity);
   const [status, setStatus] = useState("");
@@ -33,6 +41,9 @@ export default function AddToCart({ product, size = "md" }) {
   }, [isInCart]);
 
   if (max === 0) return null;
+  if (!isInCart && isCartFull) {
+    return <p className="add-to-cart__full">Your cart is full ({MAX_CART_ITEMS} products).</p>;
+  }
 
   function handleAdd() {
     focusAfterChange.current = "stepper";

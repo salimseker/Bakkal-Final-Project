@@ -1,0 +1,30 @@
+.favorite-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xl);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.favorite-button:hover {
+  color: var(--color-danger);
+}
+
+.favorite-button--active {
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.favorite-button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
