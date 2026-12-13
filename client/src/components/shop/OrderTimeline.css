@@ -1,0 +1,94 @@
+.order-timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-timeline__step {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+/* The line between two marks. */
+.order-timeline__step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: 15px;
+  width: 2px;
+  background: var(--color-border);
+}
+
+.order-timeline__step--done:not(:last-child)::before {
+  background: var(--color-primary);
+}
+
+.order-timeline__mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-bold);
+}
+
+.order-timeline__step--done .order-timeline__mark {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.order-timeline__step--current .order-timeline__mark {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.order-timeline__step--cancelled .order-timeline__mark {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+}
+
+.order-timeline__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.order-timeline__label {
+  font-weight: var(--font-weight-medium);
+}
+
+.order-timeline__step--upcoming .order-timeline__label {
+  color: var(--color-text-muted);
+}
+
+/* The step the order is at now: bold text, larger mark. */
+.order-timeline__step--highlight .order-timeline__label {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.order-timeline__step--highlight .order-timeline__mark {
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.order-timeline__step--cancelled.order-timeline__step--highlight .order-timeline__mark {
+  box-shadow: 0 0 0 4px var(--color-danger-soft);
+}
+
+.order-timeline__time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
