@@ -1,0 +1,77 @@
+.orders-page__tabs {
+  display: flex;
+  gap: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.orders-page__tab {
+  margin-bottom: calc(var(--border-width) * -1);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 3px solid transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.orders-page__tab:hover {
+  color: var(--color-text);
+}
+
+/* The current tab is marked by the thick line and the text color, and announced
+   through aria-current. */
+.orders-page__tab--current {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary-strong);
+}
+
+.orders-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.order-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.order-row__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.order-row__meta {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.order-row__total {
+  min-width: 6rem;
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+}
+
+@media (max-width: 599px) {
+  .order-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .order-row__total {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
