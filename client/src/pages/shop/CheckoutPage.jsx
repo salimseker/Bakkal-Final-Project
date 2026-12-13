@@ -1,18 +1,18 @@
 // /checkout (customers only): delivery address, payment method and a note on
 // the left, the order summary with "Place order" on the right.
 // The cart and the applied coupon come from the cart store; the coupon is
-// checked again here, like on the cart page.
-// TODO(day 10): send the order with api/orders.js and handle its answers.
+// checked again here, like on the cart page. "Place order" sends the order
+// through hooks/usePlaceOrder.js, which handles every answer of the server.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import CheckoutAddressPicker from "../../components/shop/CheckoutAddressPicker.jsx";
 import CheckoutSummary from "../../components/shop/CheckoutSummary.jsx";
 import PaymentMethodPicker from "../../components/shop/PaymentMethodPicker.jsx";
-import { EmptyState, Field, buttonClassName } from "../../components/ui/index.js";
+import { EmptyState, ErrorMessage, Field, Spinner, buttonClassName } from "../../components/ui/index.js";
 import { useAddresses } from "../../hooks/useAddresses.js";
 import { useCoupon } from "../../hooks/useCoupon.js";
-import { useToast } from "../../hooks/useToast.js";
+import { usePlaceOrder } from "../../hooks/usePlaceOrder.js";
 import { selectSubtotal, useCartStore } from "../../store/cartStore.js";
 import { cartTotals } from "../../utils/cartTotals.js";
 import { MAX_ORDER_NOTE_LENGTH, MIN_ORDER_AMOUNT, PAYMENT_METHODS } from "../../utils/constants.js";
@@ -39,6 +39,15 @@ function EmptyCheckout() {
   );
 }
 
+// After a successful order the cart is empty while the order page loads.
+function PlacingOrder() {
+  return (
+    <div className="container checkout-page">
+      <Spinner size="lg" label="Placing your order…" />
+    </div>
+  );
+}
+
 /** The saved choice if it still exists, otherwise the default (listed first). */
 function chosenAddressId(addresses, selectedId) {
   if (addresses.some((address) => address.id === selectedId)) return selectedId;
@@ -55,7 +64,6 @@ function blockedReason({ totals, coupon }) {
 }
 
 export default function CheckoutPage() {
-  const toast = useToast();
   const items = useCartStore((state) => state.items);
   const subtotal = useCartStore(selectSubtotal);
   const coupon = useCoupon({ subtotal, canUseCoupons: true });
@@ -64,8 +72,15 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0]);
   const [note, setNote] = useState("");
   const [addressError, setAddressError] = useState(null);
+  const order = usePlaceOrder({ onAddressMissing: addressBook.reload });
+  const orderErrorRef = useRef(null);
 
-  if (items.length === 0) return <EmptyCheckout />;
+  // The button is far from the top of the page: bring a new error into view.
+  useEffect(() => {
+    if (order.error) orderErrorRef.current?.scrollIntoView?.({ block: "center" });
+  }, [order.error]);
+
+  if (items.length === 0) return order.isPlacing ? <PlacingOrder /> : <EmptyCheckout />;
 
   const addressId = chosenAddressId(addressBook.addresses, selectedId);
   const totals = cartTotals({ subtotal, coupon: coupon.coupon });
@@ -85,12 +100,23 @@ export default function CheckoutPage() {
       setAddressError(NO_ADDRESS_MESSAGE);
       return;
     }
-    toast.info("Placing the order is coming soon.");
+    order.place({
+      items,
+      addressId,
+      paymentMethod,
+      couponCode: coupon.coupon ? coupon.code : undefined,
+      note: note.trim(),
+    });
   }
 
   return (
     <div className="container checkout-page">
       <h1 className="checkout-page__title">Checkout</h1>
+      {order.error && (
+        <div ref={orderErrorRef}>
+          <ErrorMessage title={order.error.title} message={order.error.message} />
+        </div>
+      )}
       <div className="checkout-page__layout">
         <div className="checkout-page__steps">
           <CheckoutAddressPicker
@@ -125,6 +151,7 @@ export default function CheckoutPage() {
           totals={totals}
           couponCode={coupon.code}
           blockedReason={blockedReason({ totals, coupon })}
+          isPlacing={order.isPlacing}
           onPlaceOrder={handlePlaceOrder}
         />
       </div>

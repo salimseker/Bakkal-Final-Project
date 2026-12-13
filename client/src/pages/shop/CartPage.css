@@ -72,3 +72,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.cart-page__notices-text {
+  margin: 0;
+}
