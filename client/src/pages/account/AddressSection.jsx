@@ -4,9 +4,9 @@
 // the form.
 
 import { useRef, useState } from "react";
-import AddressCard from "../../components/shop/AddressCard.jsx";
+import AddressCard, { AddressSkeletons } from "../../components/shop/AddressCard.jsx";
 import AddressForm from "../../components/shop/AddressForm.jsx";
-import { Button, Card, ConfirmDialog, ErrorMessage, Spinner } from "../../components/ui/index.js";
+import { Button, Card, ConfirmDialog, ErrorMessage } from "../../components/ui/index.js";
 import { useAddresses } from "../../hooks/useAddresses.js";
 import { useToast } from "../../hooks/useToast.js";
 import { MAX_ADDRESSES_PER_USER } from "../../utils/constants.js";
@@ -122,7 +122,7 @@ export default function AddressSection() {
       </div>
 
       {error && <ErrorMessage title="Could not load your addresses" message={error.message} onRetry={reload} />}
-      {!hasLoaded && !error && <Spinner label="Loading your addresses…" />}
+      {!hasLoaded && !error && <AddressSkeletons />}
 
       {hasLoaded && addresses.length === 0 && mode !== ADD_MODE && (
         <p className="account-page__readonly">You have no saved addresses yet.</p>

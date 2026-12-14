@@ -2,7 +2,7 @@
 // district / city line and the full address. Buttons go in `actions`.
 //   <AddressCard address={address} actions={<Button size="sm">Edit</Button>} />
 
-import { Badge } from "../ui/index.js";
+import { Badge, Skeleton } from "../ui/index.js";
 import "./AddressCard.css";
 
 export function AddressLines({ address }) {
@@ -13,6 +13,23 @@ export function AddressLines({ address }) {
         {address.district} / {address.city}
       </span>
     </>
+  );
+}
+
+/** Grey placeholder cards while the addresses load, with a hidden status text. */
+export function AddressSkeletons({ count = 2 }) {
+  return (
+    <div className="address-card__skeletons">
+      <p className="visually-hidden" role="status">
+        Loading your addresses…
+      </p>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="address-card" aria-hidden="true">
+          <Skeleton width="35%" />
+          <Skeleton count={2} />
+        </div>
+      ))}
+    </div>
   );
 }
 
