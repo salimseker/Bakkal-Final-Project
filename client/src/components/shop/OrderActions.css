@@ -1,0 +1,17 @@
+.order-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.order-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.order-actions__hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

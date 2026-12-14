@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { placeOrder } from "../api/orders.js";
 import { useCartStore } from "../store/cartStore.js";
+import { stockProblemsNotice } from "../utils/cartPageNotice.js";
 import { couponErrorMessage } from "./useCoupon.js";
 import { useToast } from "./useToast.js";
 
@@ -46,7 +47,7 @@ export function usePlaceOrder({ onAddressMissing } = {}) {
 
   function handleFailure(failure, couponCode) {
     if (failure.code === "OUT_OF_STOCK") {
-      navigate("/cart", { state: { stockProblems: failure.details ?? [] } });
+      navigate("/cart", { state: { notice: stockProblemsNotice(failure.details ?? []) } });
       return;
     }
     if (failure.code === "COUPON_INVALID") setCouponCode(null);

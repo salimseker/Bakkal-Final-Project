@@ -1,8 +1,8 @@
 // /cart: the cart lines, the order summary with the coupon box, and an
 // "Empty cart" button. On open the cart is checked with the server
 // (POST /api/cart/validate); every change it made is listed as a notice.
-// Works for guests too; only coupons need a login. When checkout sends the
-// customer back because of 409 OUT_OF_STOCK, the products concerned are listed.
+// Works for guests too; only coupons need a login. A notice sent by another
+// page (stock problems at checkout, "Order again") is shown at the top.
 
 import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
@@ -43,28 +43,24 @@ function CartNotices({ notices, onDismiss }) {
   );
 }
 
-function stockProblemText({ name, requested, available }) {
-  const left = available === 0 ? "none are left" : `only ${available} left`;
-  return `${name}: you asked for ${requested}, ${left}.`;
-}
-
-// Shown after checkout answered 409 OUT_OF_STOCK (problems come in the router state).
-function StockProblems({ problems, onDismiss }) {
-  if (!problems?.length) return null;
+// A notice handed over by another page in the router state: checkout after
+// 409 OUT_OF_STOCK, or the order page after "Order again" (utils/cartPageNotice.js).
+function RouteNotice({ notice, onDismiss }) {
+  if (!notice) return null;
   return (
-    <section className="cart-page__notices" aria-labelledby="stock-problems-title">
-      <h2 id="stock-problems-title" className="cart-page__notices-title">
-        <span aria-hidden="true">⚠ </span>We could not place your order
+    <section className="cart-page__notices" aria-labelledby="route-notice-title">
+      <h2 id="route-notice-title" className="cart-page__notices-title">
+        {notice.items?.length > 0 && <span aria-hidden="true">⚠ </span>}
+        {notice.title}
       </h2>
-      <p className="cart-page__notices-text">
-        Some products do not have enough stock. Your cart was checked again: please review it and go to
-        checkout once more.
-      </p>
-      <ul>
-        {problems.map((problem) => (
-          <li key={problem.productId}>{stockProblemText(problem)}</li>
-        ))}
-      </ul>
+      {notice.text && <p className="cart-page__notices-text">{notice.text}</p>}
+      {notice.items?.length > 0 && (
+        <ul>
+          {notice.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
       <Button variant="secondary" size="sm" onClick={onDismiss}>
         OK, got it
       </Button>
@@ -73,11 +69,11 @@ function StockProblems({ problems, onDismiss }) {
 }
 
 // The check can empty the cart (every product gone), so its notices are shown here too.
-function EmptyCart({ notices, onDismiss, stockNotice }) {
+function EmptyCart({ notices, onDismiss, routeNotice }) {
   return (
     <div className="container cart-page">
       <h1 className="cart-page__title">Your cart</h1>
-      {stockNotice}
+      {routeNotice}
       <CartNotices notices={notices} onDismiss={onDismiss} />
       <EmptyState
         icon="🛒"
@@ -119,20 +115,20 @@ export default function CartPage() {
   const validation = useCartValidation();
   const coupon = useCoupon({ subtotal, canUseCoupons: Boolean(user) });
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [isStockNoticeOpen, setIsStockNoticeOpen] = useState(true);
+  const [isRouteNoticeOpen, setIsRouteNoticeOpen] = useState(true);
   const location = useLocation();
   const titleRef = useRef(null);
 
-  const stockNotice = (
-    <StockProblems
-      problems={isStockNoticeOpen ? location.state?.stockProblems : null}
-      onDismiss={() => setIsStockNoticeOpen(false)}
+  const routeNotice = (
+    <RouteNotice
+      notice={isRouteNoticeOpen ? location.state?.notice : null}
+      onDismiss={() => setIsRouteNoticeOpen(false)}
     />
   );
 
   if (items.length === 0) {
     return (
-      <EmptyCart notices={validation.notices} onDismiss={validation.dismissNotices} stockNotice={stockNotice} />
+      <EmptyCart notices={validation.notices} onDismiss={validation.dismissNotices} routeNotice={routeNotice} />
     );
   }
 
@@ -154,7 +150,7 @@ export default function CartPage() {
       <p className="visually-hidden" role="status">
         {liveStatus(validation)}
       </p>
-      {stockNotice}
+      {routeNotice}
       <CartNotices notices={validation.notices} onDismiss={validation.dismissNotices} />
 
       {validation.isChecking && (

@@ -1,18 +1,20 @@
 // /orders/:id (customers only): order tracking. Timeline with times, the
 // products, delivery address, payment, note and totals. While the order is
 // not delivered or cancelled the page asks the server again every 30 seconds
-// (the interval stops on unmount and once the order is final).
+// (the interval stops on unmount and once the order is final). Below the
+// details: "Order again" and, while still possible, "Cancel order".
 
 import { useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { getOrder } from "../../api/orders.js";
+import OrderActions from "../../components/shop/OrderActions.jsx";
 import OrderTimeline from "../../components/shop/OrderTimeline.jsx";
 import {
   Card,
   EmptyState,
   ErrorMessage,
   OrderStatusBadge,
-  Spinner,
+  Skeleton,
   buttonClassName,
 } from "../../components/ui/index.js";
 import { useApi } from "../../hooks/useApi.js";
@@ -109,6 +111,25 @@ function OrderTotals({ order }) {
   );
 }
 
+function OrderSkeleton() {
+  return (
+    <div className="container account-page order-detail" aria-busy="true">
+      <p className="visually-hidden" role="status">
+        Loading your order…
+      </p>
+      <Skeleton width="40%" height={36} />
+      <div className="order-detail__layout">
+        <Card padding="lg" className="account-page__card">
+          <Skeleton count={6} />
+        </Card>
+        <Card padding="lg" className="account-page__card">
+          <Skeleton count={4} />
+        </Card>
+      </div>
+    </div>
+  );
+}
+
 function OrderDetails({ order, isRefreshing, refreshError, onRetry }) {
   return (
     <div className="container account-page order-detail">
@@ -170,6 +191,7 @@ function OrderDetails({ order, isRefreshing, refreshError, onRetry }) {
           <OrderTotals order={order} />
         </Card>
       </div>
+      <OrderActions order={order} onCancelled={onRetry} />
       <Link to="/orders">← All my orders</Link>
     </div>
   );
@@ -188,11 +210,7 @@ function LoadedOrder({ id }) {
         </div>
       );
     }
-    return (
-      <div className="container account-page">
-        <Spinner size="lg" label="Loading your order…" />
-      </div>
-    );
+    return <OrderSkeleton />;
   }
 
   return (

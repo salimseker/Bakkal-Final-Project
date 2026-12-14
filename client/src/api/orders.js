@@ -41,3 +41,13 @@ export async function getOrder(id, { signal } = {}) {
   const { data } = await request(`/api/orders/${id}`, { signal });
   return data;
 }
+
+/**
+ * POST /api/orders/:id/cancel (only while the order is "received"). Returns the
+ * cancelled Order; the server puts the products back in stock.
+ * Errors: 409 INVALID_STATUS_CHANGE when the order has moved on, 404.
+ */
+export async function cancelOrder(id) {
+  const { data } = await request(`/api/orders/${id}/cancel`, { method: "POST" });
+  return data;
+}
