@@ -1,0 +1,37 @@
+/* Dashboard charts (RevenueChart, TopProductsChart). */
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.chart__summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.chart__drawing {
+  font-size: var(--font-size-xs);
+}
+
+.chart__drawing .recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-muted);
+}
+
+.chart-tooltip {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-sm);
+}
+
+.chart-tooltip__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.chart-tooltip__muted {
+  color: var(--color-text-muted);
+}

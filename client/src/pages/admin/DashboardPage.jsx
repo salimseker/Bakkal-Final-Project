@@ -1,7 +1,8 @@
 // Admin dashboard (/admin): today's numbers as four cards that link to the
-// matching lists, and the five newest orders. The charts come below the cards.
+// matching lists, the revenue and best-seller charts, and the five newest orders.
 
 import { useState } from "react";
+import DashboardCharts from "./dashboard/DashboardCharts.jsx";
 import SummaryCards from "./dashboard/SummaryCards.jsx";
 import LatestOrders from "./dashboard/LatestOrders.jsx";
 import "./DashboardPage.css";
@@ -18,6 +19,7 @@ export default function DashboardPage() {
         <p className="dashboard__date">{today}</p>
       </div>
       <SummaryCards />
+      <DashboardCharts />
       <LatestOrders />
     </div>
   );
