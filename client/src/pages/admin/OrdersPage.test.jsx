@@ -1,12 +1,12 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { listAdminOrders } from "../../api/admin/orders.js";
+import { changeOrderStatus, listAdminOrders } from "../../api/admin/orders.js";
 import { ApiError } from "../../api/http.js";
 import { renderWithProviders } from "../../test/renderWithProviders.jsx";
 import OrdersPage from "./OrdersPage.jsx";
 
-vi.mock("../../api/admin/orders.js", () => ({ listAdminOrders: vi.fn() }));
+vi.mock("../../api/admin/orders.js", () => ({ listAdminOrders: vi.fn(), changeOrderStatus: vi.fn() }));
 
 const ORDER = {
   id: 1042,
@@ -52,7 +52,10 @@ describe("OrdersPage", () => {
     renderWithProviders(<OrdersPage />, { route: "/admin/orders" });
     const group = screen.getByRole("group", { name: "Show orders by status" });
 
-    expect(await within(group).findByRole("button", { name: "All, 48 orders" })).toHaveAttribute("aria-pressed", "true");
+    expect(await within(group).findByRole("button", { name: "All, 48 orders" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await userEvent.click(within(group).getByRole("button", { name: "On the way, 2 orders" }));
 
     expect(lastQuery()).toMatchObject({ status: "on_the_way", page: 1 });
@@ -112,5 +115,38 @@ describe("OrdersPage", () => {
     expect(await screen.findByText("Server problem.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("Ayşe Yılmaz")).toBeInTheDocument();
+  });
+});
+
+describe("OrdersPage: next step", () => {
+  test("moves an order to the next status and refreshes the list", async () => {
+    changeOrderStatus.mockResolvedValue({ ...ORDER, status: "preparing" });
+    renderWithProviders(<OrdersPage />, { route: "/admin/orders" });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Move to Preparing: order 1042" }));
+
+    expect(changeOrderStatus).toHaveBeenCalledWith(1042, "preparing");
+    expect(await screen.findByText("Order #1042 is now preparing.")).toBeInTheDocument();
+    await waitFor(() => expect(listAdminOrders).toHaveBeenCalledTimes(2));
+  });
+
+  test("offers no next step for delivered orders", async () => {
+    respondWith([{ ...ORDER, status: "delivered" }]);
+    renderWithProviders(<OrdersPage />, { route: "/admin/orders" });
+
+    await screen.findByText("Ayşe Yılmaz");
+    expect(screen.queryByRole("button", { name: /^Move to/ })).not.toBeInTheDocument();
+  });
+
+  test("explains a change someone else made first and refreshes", async () => {
+    changeOrderStatus.mockRejectedValue(
+      new ApiError({ status: 409, code: "INVALID_STATUS_CHANGE", message: "Cannot change." }),
+    );
+    renderWithProviders(<OrdersPage />, { route: "/admin/orders" });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Move to Preparing: order 1042" }));
+
+    expect(await screen.findByText(/Order #1042 was already changed by someone else/)).toBeInTheDocument();
+    await waitFor(() => expect(listAdminOrders).toHaveBeenCalledTimes(2));
   });
 });

@@ -1,13 +1,13 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getAdminOrder } from "../../api/admin/orders.js";
+import { changeOrderStatus, getAdminOrder } from "../../api/admin/orders.js";
 import { ApiError } from "../../api/http.js";
 import { renderWithProviders } from "../../test/renderWithProviders.jsx";
 import OrderDetailPage from "./OrderDetailPage.jsx";
 
-vi.mock("../../api/admin/orders.js", () => ({ getAdminOrder: vi.fn() }));
+vi.mock("../../api/admin/orders.js", () => ({ getAdminOrder: vi.fn(), changeOrderStatus: vi.fn() }));
 
 const ORDER = {
   id: 1042,
@@ -107,5 +107,50 @@ describe("OrderDetailPage", () => {
     expect(await screen.findByText("No connection.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("heading", { name: "Order #1042" })).toBeInTheDocument();
+  });
+});
+
+describe("OrderDetailPage: status actions", () => {
+  test("moves the order to the next status and reloads it", async () => {
+    changeOrderStatus.mockResolvedValue({ ...ORDER, status: "on_the_way" });
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Move to On the way" }));
+
+    expect(changeOrderStatus).toHaveBeenCalledWith(1042, "on_the_way");
+    expect(await screen.findByText("Order #1042 is now on the way.")).toBeInTheDocument();
+    await waitFor(() => expect(getAdminOrder).toHaveBeenCalledTimes(2));
+  });
+
+  test("cancels only after the confirmation", async () => {
+    changeOrderStatus.mockResolvedValue({ ...ORDER, status: "cancelled" });
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel order" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Cancel order #1042?" });
+    expect(changeOrderStatus).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel order" }));
+
+    expect(changeOrderStatus).toHaveBeenCalledWith(1042, "cancelled");
+    expect(await screen.findByText("Order #1042 was cancelled. Its items are back in stock.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+  });
+
+  test("keeps the order when the admin changes their mind", async () => {
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel order" }));
+    await userEvent.click(screen.getByRole("button", { name: "Keep order" }));
+
+    expect(changeOrderStatus).not.toHaveBeenCalled();
+  });
+
+  test("offers no actions for a delivered order", async () => {
+    getAdminOrder.mockResolvedValue({ data: { ...ORDER, status: "delivered", canCancel: false } });
+    renderPage();
+
+    await screen.findByRole("heading", { name: "Order #1042" });
+    expect(screen.queryByRole("button", { name: /^Move to/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel order" })).not.toBeInTheDocument();
   });
 });

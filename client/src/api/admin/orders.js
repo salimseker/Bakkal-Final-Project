@@ -19,3 +19,12 @@ export function listAdminOrders({ status, q, page, limit } = {}, { signal } = {}
 export function getAdminOrder(id, { signal } = {}) {
   return request(`${ORDERS_PATH}/${encodeURIComponent(id)}`, { signal });
 }
+
+/**
+ * PATCH /api/admin/orders/:id/status → the updated Order.
+ * 409 INVALID_STATUS_CHANGE when the move is not allowed (e.g. someone else moved it first).
+ */
+export async function changeOrderStatus(id, status) {
+  const { data } = await request(`${ORDERS_PATH}/${id}/status`, { method: "PATCH", body: { status } });
+  return data;
+}
