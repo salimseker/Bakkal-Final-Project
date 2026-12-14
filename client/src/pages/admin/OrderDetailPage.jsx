@@ -1,12 +1,15 @@
 // Admin order detail (/admin/orders/:id): customer, delivery address, payment,
 // note, items with totals and the status history with who changed it and when.
+// The header has the status buttons (next step, cancel).
 
 import { Link, useParams } from "react-router";
 import { getAdminOrder } from "../../api/admin/orders.js";
 import { EmptyState, ErrorMessage, OrderStatusBadge, Spinner, buttonClassName } from "../../components/ui/index.js";
 import { useApi } from "../../hooks/useApi.js";
 import { CustomerSection, DeliverySection, OrderHistory, OrderItems } from "./orders/OrderDetailSections.jsx";
+import OrderStatusActions from "./orders/OrderStatusActions.jsx";
 import { formatDateTime, orderNumber } from "./orders/orderFormat.js";
+import { useOrderStatusChange } from "./orders/useOrderStatusChange.js";
 import "./OrdersPage.css";
 
 const ORDERS_PATH = "/admin/orders";
@@ -33,7 +36,9 @@ function NotFound() {
   );
 }
 
-function OrderDetail({ order }) {
+function OrderDetail({ order, onChanged }) {
+  const { pendingId, changeStatus } = useOrderStatusChange({ onChanged });
+
   return (
     <>
       <header className="admin-order__header">
@@ -42,6 +47,11 @@ function OrderDetail({ order }) {
         <p className="admin-order__muted">
           Placed <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
         </p>
+        <OrderStatusActions
+          order={order}
+          isPending={pendingId === order.id}
+          onChange={(status) => changeStatus(order, status)}
+        />
       </header>
       <div className="admin-order__grid">
         <OrderItems order={order} />
@@ -57,13 +67,14 @@ function OrderDetail({ order }) {
 
 export default function OrderDetailPage() {
   const { id } = useParams();
-  const { data: order, error, isLoading, reload } = useApi((signal) => getAdminOrder(id, { signal }), [id]);
+  const { data: order, error, reload } = useApi((signal) => getAdminOrder(id, { signal }), [id]);
 
   function renderBody() {
     if (error?.status === 404 || error?.code === "VALIDATION_ERROR") return <NotFound />;
     if (error) return <ErrorMessage title="Could not load the order" message={error.message} onRetry={reload} />;
-    if (isLoading || !order) return <Spinner label="Loading the order" />;
-    return <OrderDetail order={order} />;
+    // After a link to another order, the old one is not shown while the new one loads.
+    if (!order || String(order.id) !== id) return <Spinner label="Loading the order" />;
+    return <OrderDetail order={order} onChanged={reload} />;
   }
 
   return (

@@ -1,6 +1,7 @@
 // Navigation of the admin panel: the sections, the signed-in admin, "Back to
 // shop" and "Log out". From 900 px it is a fixed sidebar; below that it is a
 // top bar whose links fold into a menu opened by the "Menu" button.
+// Orders shows how many orders are waiting (received + preparing).
 
 import { useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
@@ -8,6 +9,7 @@ import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
 import { Button, classNames } from "../ui/index.js";
 import { ADMIN_NAV_ITEMS } from "./adminNavItems.js";
+import { useWaitingOrders } from "./useWaitingOrders.js";
 import "./AdminSidebar.css";
 
 const LOGOUT_ERROR_MESSAGE = "Could not log out. Please try again.";
@@ -34,10 +36,25 @@ function useLogout() {
   };
 }
 
+// "Orders 3" on screen; the link's spoken name says "Orders, 3 waiting".
+function WaitingBadge({ count }) {
+  if (!count) return null;
+  return (
+    <span className="admin-sidebar__badge" aria-hidden="true">
+      {count}
+    </span>
+  );
+}
+
+function navLabel(item, waitingOrders) {
+  return item.hasWaitingBadge && waitingOrders ? `${item.label}, ${waitingOrders} waiting` : undefined;
+}
+
 export default function AdminSidebar() {
   const { user } = useAuth();
   const location = useLocation();
   const handleLogout = useLogout();
+  const waitingOrders = useWaitingOrders();
   // The phone menu remembers the page it was opened on, so it closes by itself
   // after every navigation.
   const [openedOnKey, setOpenedOnKey] = useState(null);
@@ -69,8 +86,14 @@ export default function AdminSidebar() {
           <ul className="admin-sidebar__list">
             {ADMIN_NAV_ITEMS.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className={navLinkClass}>
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  className={navLinkClass}
+                  aria-label={navLabel(item, waitingOrders)}
+                >
                   {item.label}
+                  {item.hasWaitingBadge && <WaitingBadge count={waitingOrders} />}
                 </NavLink>
               </li>
             ))}

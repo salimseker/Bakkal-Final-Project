@@ -1,6 +1,7 @@
 // Admin order list: status buttons with counts, search by order number, table
 // (newest first) and pagination. Filters live in the URL. Each order number
-// opens its detail page.
+// opens its detail page; "Move to …" moves an order one step forward and
+// refreshes the list and the counts.
 
 import { useSearchParams } from "react-router";
 import { listAdminOrders } from "../../api/admin/orders.js";
@@ -11,11 +12,11 @@ import { useApi } from "../../hooks/useApi.js";
 import OrderSearchForm from "./orders/OrderSearchForm.jsx";
 import OrderStatusTabs from "./orders/OrderStatusTabs.jsx";
 import { buildOrderColumns } from "./orders/orderColumns.jsx";
+import { useOrderStatusChange } from "./orders/useOrderStatusChange.js";
 import { DEFAULT_ORDER_FILTERS, readOrderFilters, toOrderQuery, writeOrderFilters } from "./orders/orderFilters.js";
 import "./OrdersPage.css";
 
 const ORDERS_PAGE_SIZE = 20;
-const COLUMNS = buildOrderColumns();
 
 function emptyMessageFor(filters) {
   if (filters.q) return `No order with number ${filters.q}${filters.status === "all" ? "" : " in this status"}.`;
@@ -40,6 +41,8 @@ export default function OrdersPage() {
     (signal) => listAdminOrders(toOrderQuery(filters, ORDERS_PAGE_SIZE), { signal }),
     [searchParams.toString()],
   );
+  const { pendingId, changeStatus } = useOrderStatusChange({ onChanged: orders.reload });
+  const columns = buildOrderColumns({ pendingId, onMove: changeStatus });
   const rows = orders.data ?? [];
   const hasSearch = filters.q !== "";
 
@@ -78,9 +81,10 @@ export default function OrdersPage() {
       ) : (
         <DataTable
           caption="Orders"
-          columns={COLUMNS}
+          columns={columns}
           rows={rows}
-          isLoading={orders.isLoading}
+          // Keep the rows while the list refreshes after a status change.
+          isLoading={orders.isLoading && orders.data === null}
           emptyMessage={emptyMessageFor(filters)}
         />
       )}
