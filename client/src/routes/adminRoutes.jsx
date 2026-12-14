@@ -11,11 +11,13 @@ import {
   CategoriesPage,
   CouponsPage,
   LowStockPage,
+  OrderDetailPage,
+  OrdersPage,
   ProductFormPage,
   ProductsPage,
 } from "./adminPages.js";
 
-// TODO(days 9–12): replace each placeholder with the real page.
+// TODO(days 11–12): replace each placeholder with the real page.
 function placeholder(title) {
   return <AdminPlaceholderPage title={title} />;
 }
@@ -29,8 +31,8 @@ const adminRoutes = (
       <Route path="products/:id/edit" element={<ProductFormPage />} />
       <Route path="low-stock" element={<LowStockPage />} />
       <Route path="categories" element={<CategoriesPage />} />
-      <Route path="orders" element={placeholder("Orders")} />
-      <Route path="orders/:id" element={placeholder("Order details")} />
+      <Route path="orders" element={<OrdersPage />} />
+      <Route path="orders/:id" element={<OrderDetailPage />} />
       <Route path="coupons" element={<CouponsPage />} />
       <Route path="*" element={<AdminNotFoundPage />} />
     </Route>

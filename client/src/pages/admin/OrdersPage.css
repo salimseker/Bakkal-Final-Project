@@ -1,0 +1,160 @@
+/* Status filter buttons: they wrap on phones and show the count in a pill. */
+.admin-order-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.admin-order-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.admin-order-tabs__tab:hover {
+  border-color: var(--color-primary);
+}
+
+.admin-order-tabs__tab--pressed {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.admin-order-tabs__count {
+  min-width: 1.5rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.admin-order-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* The button lines up with the input, below the label. */
+.admin-order-search > .btn {
+  margin-top: calc(var(--font-size-sm) * 1.5 + var(--space-1));
+}
+
+.orders-page__summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.admin-order-number {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ---- Order detail ---- */
+.admin-order__back {
+  align-self: flex-start;
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-order__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.admin-order__header p {
+  flex-basis: 100%;
+}
+
+/* Items on the left, customer / delivery / history on the right from 960px. */
+.admin-order__grid {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .admin-order__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.admin-order__section-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.admin-order__strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-order__label {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.admin-order__muted {
+  color: var(--color-text-muted);
+}
+
+.admin-order__note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-order-totals {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 320px;
+  margin: var(--space-4) 0 0 auto;
+}
+
+.admin-order-totals__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.admin-order-totals__row--total {
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--color-border);
+  font-weight: var(--font-weight-semibold);
+}
+
+.admin-order-history {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.admin-order-history__entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Four short columns: let the item table fit its card instead of scrolling. */
+.admin-order__items .data-table__table {
+  min-width: 0;
+}
+
+@media (max-width: 599px) {
+  .admin-order__items .data-table__cell {
+    padding-inline: var(--space-2);
+  }
+}
