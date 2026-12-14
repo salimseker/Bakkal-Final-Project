@@ -1,7 +1,6 @@
 // Shop and account routes. Every page is lazy-loaded inside MainLayout.
 // Customer-only pages sit under ProtectedRoute (guests → /login?next=…);
 // login and register sit under GuestRoute (logged-in users skip them).
-// Pages built on later days still show ComingSoonPage.
 
 import { Route } from "react-router";
 import GuestRoute from "../components/shop/GuestRoute.jsx";
@@ -10,20 +9,17 @@ import MainLayout from "../layouts/MainLayout.jsx";
 import {
   AccountPage,
   CartPage,
-  ComingSoonPage,
+  CheckoutPage,
   FavoritesPage,
   HomePage,
   LoginPage,
   NotFoundPage,
+  OrderDetailPage,
+  OrdersPage,
   ProductDetailPage,
   ProductListPage,
   RegisterPage,
 } from "./shopPages.js";
-
-// TODO(days 9–11): replace each ComingSoonPage with the real page.
-function comingSoon(title) {
-  return <ComingSoonPage title={title} />;
-}
 
 const shopRoutes = (
   <Route element={<MainLayout />}>
@@ -38,9 +34,9 @@ const shopRoutes = (
     </Route>
 
     <Route element={<ProtectedRoute />}>
-      <Route path="/checkout" element={comingSoon("Checkout")} />
-      <Route path="/orders" element={comingSoon("My orders")} />
-      <Route path="/orders/:id" element={comingSoon("Order")} />
+      <Route path="/checkout" element={<CheckoutPage />} />
+      <Route path="/orders" element={<OrdersPage />} />
+      <Route path="/orders/:id" element={<OrderDetailPage />} />
       <Route path="/favorites" element={<FavoritesPage />} />
       <Route path="/account" element={<AccountPage />} />
     </Route>

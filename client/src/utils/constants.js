@@ -14,6 +14,10 @@ export const MAX_ORDER_NOTE_LENGTH = 250;
 export const DEFAULT_LOW_STOCK_THRESHOLD = 10;
 
 export const PAYMENT_METHODS = Object.freeze(["cash", "card"]);
+export const PAYMENT_METHOD_LABELS = Object.freeze({
+  cash: "Cash at the door",
+  card: "Card at the door",
+});
 
 export const STOCK_STATUS = Object.freeze({ IN_STOCK: "in_stock", LOW: "low", OUT: "out" });
 
@@ -54,5 +58,11 @@ export const EMAIL_MAX_LENGTH = 120;
 export const PHONE_PATTERN = /^05\d{9}$/;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 72;
+export const ADDRESS_LIMITS = Object.freeze({
+  title: { min: 1, max: 30 },
+  city: { min: 2, max: 40 },
+  district: { min: 2, max: 40 },
+  fullAddress: { min: 10, max: 250 },
+});
 
 export const ROLES = Object.freeze({ CUSTOMER: "customer", ADMIN: "admin" });

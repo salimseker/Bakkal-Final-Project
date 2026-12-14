@@ -1,0 +1,91 @@
+/* Shared by every step of the checkout form. */
+.checkout-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.checkout-step__title {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.checkout-step__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.checkout-step__error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.checkout-address__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.address-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.address-option:hover {
+  border-color: var(--color-border-strong);
+}
+
+.address-option--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.address-option input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--color-primary);
+}
+
+.address-option__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.address-option__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.address-option__default {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.checkout-address__add {
+  align-self: flex-start;
+}
+
+.checkout-step__hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

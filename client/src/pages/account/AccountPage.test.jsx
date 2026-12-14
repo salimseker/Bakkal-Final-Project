@@ -16,6 +16,18 @@ function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
+/**
+ * Answers GET /api/addresses with `addresses` and every other request with
+ * `answer()`. Returns the mock and a helper for the calls to one path.
+ */
+function mockServer(answer = () => json({}, 500), addresses = []) {
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options = {}) =>
+    url === "/api/addresses" && (options.method ?? "GET") === "GET" ? json({ data: addresses }) : answer(url, options),
+  );
+  const callsTo = (path) => fetchMock.mock.calls.filter(([url]) => url === path);
+  return { fetchMock, callsTo };
+}
+
 function renderAccount() {
   const auth = createAuth({ user: USER });
   renderWithProviders(<AccountPage />, { route: "/account", auth });
@@ -32,7 +44,7 @@ afterEach(() => {
 describe("AccountPage profile", () => {
   test("saves the name and phone and updates the logged-in user", async () => {
     const updated = { ...USER, name: "Ayşe Kaya", phone: "05559876543" };
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ data: updated }));
+    const { fetchMock, callsTo } = mockServer(() => json({ data: updated }));
     const auth = renderAccount();
     const card = profileCard();
 
@@ -47,13 +59,13 @@ describe("AccountPage profile", () => {
     await userEvent.click(save);
 
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/me", expect.objectContaining({ method: "PATCH" }));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ name: "Ayşe Kaya", phone: "05559876543" });
+    expect(JSON.parse(callsTo("/api/auth/me")[0][1].body)).toEqual({ name: "Ayşe Kaya", phone: "05559876543" });
     expect(auth.setUser).toHaveBeenCalledWith(updated);
     expect(await screen.findByText("Your details were saved.")).toBeInTheDocument();
   });
 
   test("checks the fields before sending", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch");
+    const { callsTo } = mockServer();
     renderAccount();
     const card = profileCard();
 
@@ -62,7 +74,7 @@ describe("AccountPage profile", () => {
     await userEvent.click(within(card).getByRole("button", { name: "Save details" }));
 
     expect(within(card).getByText("Enter an 11-digit mobile number starting with 05.")).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(callsTo("/api/auth/me")).toHaveLength(0);
   });
 });
 
@@ -75,14 +87,14 @@ describe("AccountPage password", () => {
   }
 
   test("changes the password and clears the form", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
+    const { fetchMock, callsTo } = mockServer(() => new Response(null, { status: 204 }));
     renderAccount();
     const card = passwordCard();
 
     await fillPassword(card);
 
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/me/password", expect.objectContaining({ method: "PUT" }));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+    expect(JSON.parse(callsTo("/api/auth/me/password")[0][1].body)).toEqual({
       currentPassword: "oldPass123",
       newPassword: "newPass456",
     });
@@ -91,7 +103,7 @@ describe("AccountPage password", () => {
   });
 
   test("a wrong current password is shown under that field", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    mockServer(() =>
       json(
         {
           error: {
@@ -113,7 +125,7 @@ describe("AccountPage password", () => {
   });
 
   test("the new passwords must match and follow the rules", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch");
+    const { callsTo } = mockServer();
     renderAccount();
     const card = passwordCard();
 
@@ -121,6 +133,6 @@ describe("AccountPage password", () => {
 
     expect(within(card).getByText("Password must be at least 8 characters.")).toBeInTheDocument();
     expect(within(card).getByText("Passwords do not match.")).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(callsTo("/api/auth/me/password")).toHaveLength(0);
   });
 });
