@@ -4,8 +4,8 @@
 
 import { useState } from "react";
 import { MAX_ADDRESSES_PER_USER } from "../../utils/constants.js";
-import { Button, ErrorMessage, Spinner } from "../ui/index.js";
-import { AddressLines } from "./AddressCard.jsx";
+import { Button, ErrorMessage } from "../ui/index.js";
+import { AddressLines, AddressSkeletons } from "./AddressCard.jsx";
 import AddressForm from "./AddressForm.jsx";
 import "./CheckoutAddressPicker.css";
 
@@ -55,7 +55,7 @@ export default function CheckoutAddressPicker({
       <legend className="checkout-step__title">1. Delivery address</legend>
 
       {error && <ErrorMessage title="Could not load your addresses" message={error.message} onRetry={onRetry} />}
-      {!hasLoaded && !error && <Spinner label="Loading your addresses…" />}
+      {!hasLoaded && !error && <AddressSkeletons />}
 
       {addresses.length > 0 && (
         <div className="checkout-address__options">

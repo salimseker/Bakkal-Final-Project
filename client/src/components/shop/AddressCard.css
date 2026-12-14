@@ -44,3 +44,9 @@
   margin-top: auto;
   padding-top: var(--space-2);
 }
+
+.address-card__skeletons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
