@@ -37,3 +37,32 @@
 .dashboard__section-head h2 {
   font-size: var(--font-size-lg);
 }
+
+/* Charts side by side from 1100px, revenue a little wider. */
+.dashboard__charts {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 1100px) {
+  .dashboard__charts {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.dashboard__chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.dashboard__chart-title {
+  font-size: var(--font-size-lg);
+}
+
+.dashboard__chart-empty {
+  padding: var(--space-6) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}

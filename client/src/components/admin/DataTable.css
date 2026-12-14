@@ -1,5 +1,8 @@
 /* The box scrolls sideways on narrow screens; the page itself never does. */
 .data-table {
+  /* Positioned so hidden screen-reader labels in the cells scroll with the table
+     instead of widening the page on phones. */
+  position: relative;
   overflow-x: auto;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
