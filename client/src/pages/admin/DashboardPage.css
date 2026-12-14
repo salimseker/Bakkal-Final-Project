@@ -1,0 +1,39 @@
+.dashboard__date {
+  color: var(--color-text-muted);
+}
+
+/* One card per row on small phones, two from 480px, four from 1100px. */
+.dashboard__cards {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 480px) {
+  .dashboard__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .dashboard__cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.dashboard__cards > li {
+  display: grid;
+}
+
+.dashboard__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dashboard__section-head h2 {
+  font-size: var(--font-size-lg);
+}
