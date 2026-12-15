@@ -1,6 +1,8 @@
+/* The 8 seed categories fill one row on desktops, two rows of 4 on tablets
+   and four rows of 2 on phones, so no tile is left alone on a row. */
 .category-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -52,7 +54,13 @@
   border-radius: var(--radius-lg);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1023px) {
+  .category-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
   .category-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
