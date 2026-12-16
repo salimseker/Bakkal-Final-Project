@@ -1,8 +1,9 @@
 // Top bar of every shop page: logo, search box, Favorites, Orders, cart with a
 // count badge and the account menu (or Log in / Register). Below 900 px the
-// links fold into a menu opened by the "Menu" button.
+// links fold into a menu opened by the "Menu" button; Escape closes it and puts
+// focus back on that button.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../../hooks/useAuth.js";
 import { selectCartCount, useCartStore } from "../../store/cartStore.js";
@@ -56,19 +57,27 @@ export default function NavBar() {
   // after every navigation.
   const [openedOnKey, setOpenedOnKey] = useState(null);
   const isMenuOpen = openedOnKey === location.key;
+  const toggleRef = useRef(null);
 
   function toggleMenu() {
     setOpenedOnKey(isMenuOpen ? null : location.key);
   }
 
+  function handleKeyDown(event) {
+    if (event.key !== "Escape" || !isMenuOpen) return;
+    setOpenedOnKey(null);
+    toggleRef.current?.focus();
+  }
+
   return (
-    <header className="navbar">
+    <header className="navbar" onKeyDown={handleKeyDown}>
       <div className="container navbar__inner">
         <Link to="/" className="navbar__logo">
           <span aria-hidden="true">🛒</span> Bakkal
         </Link>
 
         <button
+          ref={toggleRef}
           type="button"
           className="navbar__menu-toggle"
           aria-expanded={isMenuOpen}

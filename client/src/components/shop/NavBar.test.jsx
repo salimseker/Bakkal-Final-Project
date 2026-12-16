@@ -51,6 +51,63 @@ describe("NavBar", () => {
     expect(screen.queryByRole("button", { name: "Log out" })).not.toBeInTheDocument();
   });
 
+  test("Escape inside the account menu closes it and focuses the account button", async () => {
+    renderWithProviders(<NavBar />, { auth: createAuth({ user: CUSTOMER }) });
+    const accountButton = screen.getByRole("button", { name: /account menu/i });
+
+    await userEvent.click(accountButton);
+    await userEvent.tab();
+    expect(screen.getByRole("link", { name: "My account" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("link", { name: "My account" })).not.toBeInTheDocument();
+    expect(accountButton).toHaveFocus();
+    expect(accountButton).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("the account menu closes when keyboard focus leaves it", async () => {
+    renderWithProviders(
+      <>
+        <NavBar />
+        <button type="button">After the menu</button>
+      </>,
+      { auth: createAuth({ user: CUSTOMER }) },
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /account menu/i }));
+    await userEvent.tab(); // My account
+    await userEvent.tab(); // Log out
+    expect(screen.getByRole("button", { name: "Log out" })).toHaveFocus();
+    await userEvent.tab();
+
+    expect(screen.getByRole("button", { name: "After the menu" })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Log out" })).not.toBeInTheDocument();
+  });
+
+  test("Escape closes the phone menu and focuses the Menu button", async () => {
+    renderWithProviders(<NavBar />);
+    const toggle = screen.getByRole("button", { name: "Menu" });
+
+    await userEvent.click(toggle);
+    await userEvent.tab(); // into the search box
+    await userEvent.keyboard("{Escape}");
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
+
+  test("Escape in the account menu inside the phone menu closes only the account menu", async () => {
+    renderWithProviders(<NavBar />, { auth: createAuth({ user: CUSTOMER }) });
+    const toggle = screen.getByRole("button", { name: "Menu" });
+
+    await userEvent.click(toggle);
+    await userEvent.click(screen.getByRole("button", { name: /account menu/i }));
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("button", { name: "Log out" })).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+  });
+
   test("opens and closes the phone menu", async () => {
     renderWithProviders(<NavBar />);
     const toggle = screen.getByRole("button", { name: "Menu" });
