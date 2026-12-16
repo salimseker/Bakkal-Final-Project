@@ -66,6 +66,19 @@ describe("AdminSidebar", () => {
     expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("aria-expanded", "true");
   });
 
+  test("closes the small-screen menu on Escape and returns focus to the button", async () => {
+    renderSidebar();
+    await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+    await userEvent.tab();
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+
+    const toggle = screen.getByRole("button", { name: "Menu" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
+
   test("logs out and goes to the shop", async () => {
     const logout = vi.fn().mockResolvedValue();
     renderSidebar({ logout });
