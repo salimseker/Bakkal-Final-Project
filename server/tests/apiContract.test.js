@@ -37,6 +37,7 @@ const ENDPOINTS = [
   "GET /api/admin/stats/revenue",
   "GET /api/admin/stats/top-products",
   "GET /api/admin/products",
+  "GET /api/admin/products/:id",
   "POST /api/admin/products",
   "PUT /api/admin/products/:id",
   "PATCH /api/admin/products/:id",
@@ -73,9 +74,9 @@ describe("API contract: every endpoint exists", () => {
     expect(response.body?.error?.message ?? "").not.toMatch(NO_ROUTE);
   });
 
-  test("the list covers all 41 endpoints of the contract", () => {
+  test("the list covers all 42 endpoints of the contract", () => {
     expect(new Set(ENDPOINTS).size).toBe(ENDPOINTS.length);
-    expect(ENDPOINTS).toHaveLength(41);
+    expect(ENDPOINTS).toHaveLength(42);
   });
 
   test("an invented endpoint is a 404 from the same check (the check can fail)", async () => {

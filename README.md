@@ -144,6 +144,7 @@ All paths start with `/api` and speak JSON. Money is always an integer number of
 | `GET /api/admin/stats/revenue` | Revenue per day (Turkey time), `days` 1–30 |
 | `GET /api/admin/stats/top-products` | Best sellers, `days` and `limit` |
 | `GET /api/admin/products` | All products; `q`, `category`, `stock`, `active`, `page`, `limit` |
+| `GET /api/admin/products/:id` | One product, hidden ones included |
 | `POST /api/admin/products` | Creates a product |
 | `PUT /api/admin/products/:id` | Replaces a product |
 | `PATCH /api/admin/products/:id` | Quick change of stock or visibility |
