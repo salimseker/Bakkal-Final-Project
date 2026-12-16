@@ -29,6 +29,7 @@ beforeAll(async () => {
 describe("access control", () => {
   const routes = [
     ["get", "/api/admin/products"],
+    ["get", "/api/admin/products/1"],
     ["post", "/api/admin/products"],
     ["put", "/api/admin/products/1"],
     ["patch", "/api/admin/products/1"],
@@ -130,6 +131,45 @@ describe("GET /api/admin/products", () => {
     "limit=49",
   ])("%s gives 400 VALIDATION_ERROR", async (queryString) => {
     const response = await admin.get(`/api/admin/products?${queryString}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+});
+
+describe("GET /api/admin/products/:id", () => {
+  test("returns a hidden product, which the public endpoint hides", async () => {
+    const created = await admin
+      .post("/api/admin/products")
+      .send({ ...validProduct(), name: "Hidden One", isActive: false });
+    const id = created.body.data.id;
+
+    const response = await admin.get(`/api/admin/products/${id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({ id, name: "Hidden One", isActive: false });
+    expect((await request(fixture.app).get(`/api/products/${id}`)).status).toBe(404);
+  });
+
+  test("has the same shape as the product in the admin list", async () => {
+    const created = await admin.post("/api/admin/products").send({ ...validProduct(), name: "Same Shape" });
+    const id = created.body.data.id;
+
+    const single = await admin.get(`/api/admin/products/${id}`);
+    const list = await admin.get("/api/admin/products").query({ q: "Same Shape" });
+
+    expect(single.body.data).toEqual(list.body.data[0]);
+  });
+
+  test("a missing product is 404 NOT_FOUND", async () => {
+    const response = await admin.get("/api/admin/products/999999");
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+  });
+
+  test.each(["abc", "0", "-1", "1.5"])("the id %j is a 400 VALIDATION_ERROR", async (id) => {
+    const response = await admin.get(`/api/admin/products/${id}`);
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("VALIDATION_ERROR");

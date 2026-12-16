@@ -40,6 +40,15 @@ export function createAdminProductsRouter({ productsRepo, categoriesRepo }) {
     });
   });
 
+  // Any product, hidden ones included (the edit page needs them).
+  router.get("/:id", validate({ params: idParamsSchema }), (req, res) => {
+    const product = productsRepo.findById(req.validated.params.id);
+    if (!product) {
+      throw productNotFound();
+    }
+    res.json({ data: product });
+  });
+
   router.post("/", validate({ body: productBodySchema }), (req, res) => {
     const fields = req.validated.body;
     assertCategoryExists(fields.categoryId);

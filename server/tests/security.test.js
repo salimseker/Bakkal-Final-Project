@@ -13,6 +13,7 @@ const ADMIN_ONLY = [
   "GET /api/admin/stats/revenue",
   "GET /api/admin/stats/top-products",
   "GET /api/admin/products",
+  "GET /api/admin/products/:id",
   "POST /api/admin/products",
   "PUT /api/admin/products/:id",
   "PATCH /api/admin/products/:id",
@@ -90,7 +91,7 @@ describe("who may call what", () => {
     const all = [...ADMIN_ONLY, ...CUSTOMER_ONLY, ...LOGGED_IN_ONLY, ...PUBLIC];
 
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(41);
+    expect(all).toHaveLength(42);
   });
 
   test.each(ADMIN_ONLY)("%s: 401 for a visitor, 403 for a customer", async (endpoint) => {
