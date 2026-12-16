@@ -1,5 +1,7 @@
 // Account button in the navigation bar. It opens a small menu with the account
-// page and Log out; Escape or a click outside closes it.
+// page and Log out. It closes on a click outside, when keyboard focus leaves
+// it, and on Escape, which also puts focus back on the account button
+// (WAI-ARIA disclosure pattern).
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -18,6 +20,7 @@ export default function AccountMenu({ user }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const containerRef = useRef(null);
+  const toggleRef = useRef(null);
   const menuId = useId();
 
   useEffect(() => {
@@ -26,17 +29,23 @@ export default function AccountMenu({ user }) {
     function handlePointerDown(event) {
       if (!containerRef.current?.contains(event.target)) setIsOpen(false);
     }
-    function handleKeyDown(event) {
-      if (event.key === "Escape") setIsOpen(false);
-    }
 
     document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [isOpen]);
+
+  function handleKeyDown(event) {
+    if (event.key !== "Escape" || !isOpen) return;
+    // Only this menu closes: the phone menu around it stays open.
+    event.stopPropagation();
+    setIsOpen(false);
+    toggleRef.current?.focus();
+  }
+
+  function handleBlur(event) {
+    // relatedTarget is where focus goes next (null when it leaves the page).
+    if (isOpen && !containerRef.current?.contains(event.relatedTarget)) setIsOpen(false);
+  }
 
   async function handleLogout() {
     setIsLoggingOut(true);
@@ -56,8 +65,9 @@ export default function AccountMenu({ user }) {
   const isAdmin = user.role === ROLES.ADMIN;
 
   return (
-    <div className="account-menu" ref={containerRef}>
+    <div className="account-menu" ref={containerRef} onKeyDown={handleKeyDown} onBlur={handleBlur}>
       <button
+        ref={toggleRef}
         type="button"
         className="navbar__link account-menu__toggle"
         aria-expanded={isOpen}
