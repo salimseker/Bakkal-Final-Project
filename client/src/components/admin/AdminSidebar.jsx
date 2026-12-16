@@ -1,9 +1,10 @@
 // Navigation of the admin panel: the sections, the signed-in admin, "Back to
 // shop" and "Log out". From 900 px it is a fixed sidebar; below that it is a
-// top bar whose links fold into a menu opened by the "Menu" button.
+// top bar whose links fold into a menu opened by the "Menu" button; Escape
+// closes that menu and puts the focus back on the button.
 // Orders shows how many orders are waiting (received + preparing).
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
@@ -59,18 +60,26 @@ export default function AdminSidebar() {
   // after every navigation.
   const [openedOnKey, setOpenedOnKey] = useState(null);
   const isMenuOpen = openedOnKey === location.key;
+  const toggleRef = useRef(null);
 
   function toggleMenu() {
     setOpenedOnKey(isMenuOpen ? null : location.key);
   }
 
+  function handleKeyDown(event) {
+    if (event.key !== "Escape" || !isMenuOpen) return;
+    setOpenedOnKey(null);
+    toggleRef.current?.focus();
+  }
+
   return (
-    <header className="admin-sidebar">
+    <header className="admin-sidebar" onKeyDown={handleKeyDown}>
       <div className="admin-sidebar__top">
         <Link to="/admin" className="admin-sidebar__brand">
           <span aria-hidden="true">🛒</span> Bakkal <span className="admin-sidebar__brand-tag">Admin</span>
         </Link>
         <button
+          ref={toggleRef}
           type="button"
           className="admin-sidebar__toggle"
           aria-expanded={isMenuOpen}
