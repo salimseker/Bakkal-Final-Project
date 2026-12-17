@@ -23,6 +23,14 @@ export default function RouteAnnouncer() {
   useEffect(() => {
     let checks = 0;
     let timer;
+    let observer;
+
+    // The heading can change without a new page (the cart empties, an order
+    // loads). The tab title follows it, but only a new page is announced.
+    function syncTitle() {
+      const title = pageTitle(findHeading()?.textContent, pathname);
+      if (document.title !== title) document.title = title;
+    }
 
     function update() {
       const heading = findHeading();
@@ -36,10 +44,15 @@ export default function RouteAnnouncer() {
       // The first page is read out by the screen reader anyway.
       if (!isFirstPage.current) setMessage(title);
       isFirstPage.current = false;
+      observer = new MutationObserver(syncTitle);
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
     timer = setTimeout(update, 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      observer?.disconnect();
+    };
   }, [pathname]);
 
   return (
