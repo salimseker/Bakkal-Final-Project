@@ -37,16 +37,10 @@ export async function replaceAdminProduct(id, values) {
   return data;
 }
 
-/**
- * One product for the edit form.
- * TODO(mock): use GET /api/admin/products/:id once it is in API.md and merged.
- * Until then this reads the public GET /api/products/:id, so hidden products
- * answer 404 and cannot be opened for editing yet.
- */
+/** GET /api/admin/products/:id → one Product for the edit form, hidden ones included. 404 NOT_FOUND. */
 export async function getAdminProduct(id, { signal } = {}) {
-  const { data } = await request(`/api/products/${encodeURIComponent(id)}`, { signal });
-  const { related: _related, ...product } = data;
-  return product;
+  const { data } = await request(`${PRODUCTS_PATH}/${encodeURIComponent(id)}`, { signal });
+  return data;
 }
 
 /** DELETE /api/admin/products/:id. 409 PRODUCT_HAS_ORDERS when the product is in any order. */

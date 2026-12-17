@@ -24,7 +24,14 @@ describe("listAdminProducts", () => {
     const envelope = { data: [{ id: 1 }], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } };
     const fetchMock = mockFetch(envelope);
 
-    const result = await listAdminProducts({ q: "süt", category: 2, stock: "low", active: "false", page: 3, limit: 20 });
+    const result = await listAdminProducts({
+      q: "süt",
+      category: 2,
+      stock: "low",
+      active: "false",
+      page: 3,
+      limit: 20,
+    });
 
     expect(fetchMock.mock.calls[0][0]).toBe(
       "/api/admin/products?q=s%C3%BCt&category=2&stock=low&active=false&page=3&limit=20",
@@ -70,10 +77,17 @@ describe("product create, replace and load", () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ name: "Ayran 1 L" });
   });
 
-  test("loads one product without the related products", async () => {
-    mockFetch({ data: { id: 5, name: "Ayran", related: [{ id: 6 }] } });
+  test("loads one product, hidden ones included, from the admin endpoint", async () => {
+    const fetchMock = mockFetch({ data: { id: 5, name: "Ayran", isActive: false } });
 
-    await expect(getAdminProduct(5)).resolves.toEqual({ id: 5, name: "Ayran" });
+    await expect(getAdminProduct(5)).resolves.toEqual({ id: 5, name: "Ayran", isActive: false });
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/products/5");
+  });
+
+  test("throws NOT_FOUND for an unknown product", async () => {
+    mockFetch({ error: { code: "NOT_FOUND", message: "Product not found." } }, 404);
+
+    await expect(getAdminProduct(999)).rejects.toMatchObject({ status: 404, code: "NOT_FOUND" });
   });
 });
 
