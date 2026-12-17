@@ -108,6 +108,9 @@ These are demo values only. The seed also creates 8 categories, 62 products (2 o
 | `SAVE50` | ₺50 | ₺400 |
 | `OLD5` | 5 % (already expired, to show the error) | none |
 
+Product pictures are linked, not stored: photos from Open Food Facts, Open Beauty Facts and Open
+Products Facts (CC BY-SA) and from Wikimedia Commons, so they need an internet connection.
+
 ## Shop rules
 
 - The minimum order is ₺150.

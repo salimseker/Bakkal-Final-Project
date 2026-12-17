@@ -1,6 +1,8 @@
 // Demo data for `npm run seed`. Prices are integer kurus (1 TL = 100 kurus).
 // Passwords here are demo values only; they are listed in the README.
 
+import { PRODUCT_MEDIA } from "./productMedia.js";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const COUPON_VALID_DAYS = 365;
 
@@ -62,7 +64,7 @@ export const CATEGORIES = [
 // product(category, name, brand, unit, price, stock, options)
 // options: discountPrice, lowStockThreshold, isActive, description
 function product(category, name, brand, unit, price, stock, options = {}) {
-  return { category, name, brand, unit, price, stock, ...options };
+  return { category, name, brand, unit, price, stock, ...PRODUCT_MEDIA[name], ...options };
 }
 
 export const PRODUCTS = [
