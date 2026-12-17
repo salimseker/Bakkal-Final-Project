@@ -20,9 +20,12 @@ describe("chart formatting", () => {
     expect(formatLongDay("2026-12-14")).toBe("Monday 14 December");
   });
 
-  test("shortens money on the axis", () => {
+  test("shows whole liras on the axis, without an abbreviation", () => {
     expect(formatAxisMoney(0)).toBe("₺0");
-    expect(formatAxisMoney(340000)).toMatch(/^₺3,4\s?B$/);
+    expect(formatAxisMoney(85000)).toBe("₺850");
+    // A compact "₺3,4 B" (bin) reads as "billion" in the English interface.
+    expect(formatAxisMoney(340000)).toBe("₺3.400");
+    expect(formatAxisMoney(1234599)).toBe("₺12.346");
   });
 
   test("sums up the revenue days in one sentence", () => {
