@@ -1,13 +1,18 @@
 // Cells of the admin product table, used by productColumns.jsx.
 
+import { useState } from "react";
 import { Link } from "react-router";
 import { Badge, Button, buttonClassName } from "../../../components/ui/index.js";
 import { formatMoney } from "../../../utils/money.js";
 
 const THUMB_SIZE_PX = 40;
 
+// A picture that is missing or does not load (the image host can be slow or
+// down) shows the same placeholder instead of a broken-image icon.
 export function ProductThumb({ product }) {
-  if (!product.imageUrl) {
+  const [failedUrl, setFailedUrl] = useState(null);
+
+  if (!product.imageUrl || product.imageUrl === failedUrl) {
     return (
       <span className="product-thumb product-thumb--empty" aria-hidden="true">
         🛒
@@ -23,6 +28,7 @@ export function ProductThumb({ product }) {
       width={THUMB_SIZE_PX}
       height={THUMB_SIZE_PX}
       loading="lazy"
+      onError={() => setFailedUrl(product.imageUrl)}
     />
   );
 }
