@@ -181,6 +181,18 @@ describe("seed data", () => {
     expect(count("is_active = 0")).toBe(2);
   });
 
+  test("gives all but two products a picture, and a few a real barcode", () => {
+    seedDatabase(db, new Date(), FAST_SEED);
+    const names = db.prepare("SELECT name FROM products WHERE image_url IS NULL ORDER BY name").all();
+    const images = db.prepare("SELECT image_url FROM products WHERE image_url IS NOT NULL").all();
+    const barcodes = db.prepare("SELECT barcode FROM products WHERE barcode IS NOT NULL").all();
+
+    expect(names.map((row) => row.name)).toEqual(["Sugar 1 kg", "Sunflower Oil 1 L"]);
+    expect(images.every((row) => row.image_url.startsWith("https://"))).toBe(true);
+    expect(barcodes.length).toBeGreaterThanOrEqual(5);
+    expect(barcodes.every((row) => /^\d{8,14}$/.test(row.barcode))).toBe(true);
+  });
+
   test("every category has between 6 and 9 products", () => {
     seedDatabase(db, new Date(), FAST_SEED);
     const rows = db

@@ -61,8 +61,9 @@ function insertCategories(db) {
 function insertProducts(db, categoryIds) {
   const insert = db.prepare(
     `INSERT INTO products
-       (category_id, name, brand, description, unit, price, discount_price, stock, is_active)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (category_id, name, brand, description, unit, price, discount_price, stock, is_active,
+        image_url, barcode)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   for (const p of PRODUCTS) {
     insert.run(
@@ -75,6 +76,8 @@ function insertProducts(db, categoryIds) {
       p.discountPrice ?? null,
       p.stock,
       p.isActive === false ? 0 : 1,
+      p.imageUrl ?? null,
+      p.barcode ?? null,
     );
   }
 }
