@@ -8,11 +8,35 @@ manage coupons, move orders through their statuses and read sales statistics.
 
 CMP309 Web Programming final project.
 
+It is one React application with two parts, served by one Express API:
+
+- **The shop** (`/`) for guests and customers: catalog, search, cart, checkout, order tracking, favorites and addresses.
+- **The admin panel** (`/admin`) for the store owner: dashboard, products, low stock, categories, orders and coupons.
+
+All prices are calculated on the server, stock is checked in the same database transaction that saves
+the order, and the pages are built to work with the keyboard and screen readers.
+
+## Team
+
 | Member | Student ID | Area |
 |---|---|---|
 | Abdullah Yayla | 230408052 | Back-end and database |
 | Abdurrahman Gözen | 230408029 | Customer shop |
 | Salim Şeker | 230408006 | UI kit and admin panel |
+
+Who built what:
+
+- **Abdullah Yayla:** the database schema and seed data, authentication (bcrypt, JWT cookie, roles, rate limit),
+  every API endpoint with zod validation, the order transaction (prices, coupon, stock), the order life cycle,
+  sales statistics, the Open Food Facts barcode lookup, security hardening and the server tests.
+- **Abdurrahman Gözen:** the shop: layout and navigation, login and register, home page, product list with
+  filters in the URL, search, product detail, the cart store and cart page, checkout, order tracking,
+  cancel and order again, favorites, the account page and addresses, with their tests.
+- **Salim Şeker:** the repository set-up, the design tokens and the shared UI kit (buttons, form fields,
+  modal, toasts, pagination, badges, loading, empty and error states), the whole admin panel and its
+  dashboard charts, and the accessibility and responsive pass over the whole application.
+
+Each member worked on their own branch and merged into `main` through reviewed pull requests.
 
 ## Tech stack
 
@@ -33,6 +57,11 @@ npm run dev                              # client on http://localhost:5173, API 
 ```
 
 The Vite dev server forwards `/api` requests to the Express server.
+
+Then open http://localhost:5173 and log in with one of the demo accounts below. The admin
+account lands on the admin panel at http://localhost:5173/admin; customers land on the shop.
+
+To try the production build instead, run `npm start` and open http://localhost:3000.
 
 ## Scripts
 
@@ -87,6 +116,56 @@ These are demo values only. The seed also creates 8 categories, 62 products (2 o
 - Stock goes down when an order is placed, comes back when it is cancelled, and never goes below 0.
 - An order moves `received → preparing → on_the_way → delivered`. The customer can cancel while it is
   `received`, the admin while it is `received` or `preparing`.
+
+## Admin panel
+
+Only the admin account can open `/admin`. A customer who tries gets a "no access" page and a guest is
+sent to the login page. On wide screens the menu is a sidebar; on phones and tablets it becomes a
+menu button at the top.
+
+![Admin dashboard with stat cards, the revenue chart and the best sellers](screenshots/admin-dashboard.png)
+
+- **Dashboard:** four cards (today's revenue, today's orders, waiting orders, low-stock products), a
+  revenue line chart for the last 7 days, the 5 best sellers of the week and the 5 latest orders.
+  Cancelled orders are not counted. Each chart also has a text version for screen readers.
+- **Products:** search by name or brand, filter by category, stock (low, out) and visibility, 20 per page.
+  Low and empty stock is highlighted with text, not only color. Stock can be changed and a product
+  hidden or shown straight from the list.
+- **Product form:** create and edit with validation (required fields, the discount must be lower than
+  the price, a barcode can only be used once). Typing a barcode and pressing **Look up** fills the name,
+  brand and image from Open Food Facts; if the lookup fails the form still works by hand. A product
+  that was never ordered can be deleted; one that was ordered can only be hidden, so old orders keep it.
+- **Low stock:** every product at or below its limit, lowest first, with quick restock.
+- **Categories:** create, rename, and delete a category that has no products.
+- **Orders:** status tabs with a count each, search by order number, and the order detail with the
+  customer, address, products and the full status history. One button moves the order to its next
+  status; cancelling asks for confirmation and returns the stock. The sidebar badge shows the waiting
+  orders and refreshes every minute.
+- **Coupons:** create, edit and deactivate percent or fixed-amount coupons with a minimum subtotal and an
+  expiry date.
+
+| | |
+|---|---|
+| ![Product list with stock filters and quick restock](screenshots/admin-products.png) | ![Product edit form with the barcode lookup at the top](screenshots/admin-product-form.png) |
+| ![Order detail with the next status button and the status history](screenshots/admin-order-detail.png) | ![Coupon list](screenshots/admin-coupons.png) |
+
+<img src="screenshots/admin-mobile.png" alt="The admin dashboard on a phone, with the menu button at the top" width="300">
+
+### Design system and accessibility
+
+Both parts share one look, built with plain CSS:
+
+- `client/src/styles/tokens.css` holds every color, spacing step, font size, radius and shadow as a CSS
+  custom property. Components use only these variables, so the whole application changes from one file.
+- `client/src/components/ui/` is the shared kit used by the shop and the admin panel: `Button`, `Field`,
+  `Modal` and `ConfirmDialog`, toasts, `Pagination`, `Card`, `Badge`, `OrderStatusBadge`, `Spinner`,
+  `Skeleton`, `EmptyState` and `ErrorMessage` with a Retry button.
+- Every data page has a loading, an empty and an error state.
+- Every input has a label, errors are linked to their field, dialogs keep the focus inside and give it
+  back when they close, menus close with Escape, and the focus ring is always visible.
+- Each page sets its own browser tab title, and moving to another page is announced to screen readers.
+- Text meets the WCAG AA contrast ratio, and statuses always have a word next to their color.
+- Pages are checked from 360 px phones to wide desktops, without sideways scrolling.
 
 ## API overview
 
@@ -170,6 +249,19 @@ bound parameters, admin and customer routes are separated by role, other users' 
 ## Project structure
 
 ```
-server/   Express API (routes, middleware, services, repositories, database)
-client/   React application (shop pages and admin panel)
+server/                Express API
+  src/routes/          one router per area; admin routes under routes/admin/
+  src/services/        business rules (pricing, orders, coupons, statistics, barcode lookup)
+  src/repositories/    SQL with bound parameters, snake_case rows mapped to camelCase
+  src/validation/      zod schemas for every body, query and parameter
+  src/db/              schema, connection and the seed script
+  tests/               Vitest + Supertest
+client/                React application
+  src/styles/          design tokens and base styles
+  src/components/ui/   shared UI kit
+  src/components/shop/ and src/pages/shop/, src/pages/account/   the shop
+  src/components/admin/ and src/pages/admin/                     the admin panel
+  src/api/             one module per API area, on top of a small fetch wrapper
+  src/store/           the cart (Zustand, saved in localStorage)
+screenshots/           the pictures in this README
 ```

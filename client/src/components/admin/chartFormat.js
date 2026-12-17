@@ -3,11 +3,12 @@
 import { formatMoney } from "../../utils/money.js";
 
 const KURUS_PER_LIRA = 100;
+// Whole liras: the compact form ("₺3,4 B", B = bin) would read as "billion"
+// in the English interface.
 const axisMoneyFormatter = new Intl.NumberFormat("tr-TR", {
   style: "currency",
   currency: "TRY",
-  notation: "compact",
-  maximumFractionDigits: 1,
+  maximumFractionDigits: 0,
 });
 // The API dates are Turkish calendar days ("2026-12-14"): read them as UTC
 // midnight and format them in UTC, so the admin's time zone cannot shift the day.
@@ -33,7 +34,7 @@ export function formatLongDay(date) {
   return longDayFormatter.format(toUtcDate(date));
 }
 
-/** 154370 kuruş → "₺1,5 B" style compact label for the money axis. */
+/** 340000 kuruş → "₺3.400", the label of the money axis. */
 export function formatAxisMoney(kurus) {
   return axisMoneyFormatter.format(kurus / KURUS_PER_LIRA);
 }
