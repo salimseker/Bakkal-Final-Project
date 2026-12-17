@@ -1,8 +1,8 @@
-/* The 8 seed categories fill one row on desktops, two rows of 4 on tablets
-   and four rows of 2 on phones, so no tile is left alone on a row. */
+/* Column counts come from CategoryTiles.jsx (--category-columns and
+   --category-columns-tablet), so the tiles fill the rows evenly. */
 .category-tiles {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--category-columns, 8), minmax(0, 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -56,12 +56,17 @@
 
 @media (max-width: 1023px) {
   .category-tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--category-columns-tablet, 4), minmax(0, 1fr));
   }
 }
 
 @media (max-width: 599px) {
   .category-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* With an odd number of categories the last tile takes the whole row. */
+  .category-tiles > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
