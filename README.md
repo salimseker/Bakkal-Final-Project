@@ -8,6 +8,8 @@ manage coupons, move orders through their statuses and read sales statistics.
 
 CMP309 Web Programming final project.
 
+**GitHub repository:** https://github.com/salimseker/Bakkal-Final-Project
+
 It is one React application with two parts, served by one Express API:
 
 - **The shop** (`/`) for guests and customers: catalog, search, cart, checkout, order tracking, favorites and addresses.
@@ -36,7 +38,7 @@ Who built what:
   modal, toasts, pagination, badges, loading, empty and error states), the whole admin panel and its
   dashboard charts, and the accessibility and responsive pass over the whole application.
 
-Each member worked on their own branch and merged into `main` through reviewed pull requests.
+Each member worked on their own branch and merged into `main` through pull requests.
 
 ## Tech stack
 
@@ -47,21 +49,33 @@ Each member worked on their own branch and merged into `main` through reviewed p
 
 ## Getting started
 
-Requires Node.js 24 or newer.
+Requires Node.js 24 or newer (check with `node --version`). Get the code from GitHub, or unzip the
+submitted archive and open a terminal in its folder:
+
+```bash
+git clone https://github.com/salimseker/Bakkal-Final-Project.git
+cd Bakkal-Final-Project
+```
+
+Then run these commands in the project folder:
 
 ```bash
 npm install                              # installs the root, server and client packages
-cp server/.env.example server/.env       # then set JWT_SECRET in server/.env
+cp server/.env.example server/.env       # creates the settings file
 npm run seed                             # creates the SQLite database with demo data
 npm run dev                              # client on http://localhost:5173, API on :3000
 ```
+
+In the Windows Command Prompt use `copy server\.env.example server\.env` for the second step.
+The copied settings work as they are for `npm run dev`. Ports 3000 and 5173 must be free.
 
 The Vite dev server forwards `/api` requests to the Express server.
 
 Then open http://localhost:5173 and log in with one of the demo accounts below. The admin
 account lands on the admin panel at http://localhost:5173/admin; customers land on the shop.
 
-To try the production build instead, run `npm start` and open http://localhost:3000.
+To try the production build instead, set a real `JWT_SECRET` in `server/.env` (see
+[Environment variables](#environment-variables)), run `npm start` and open http://localhost:3000.
 
 ## Scripts
 
