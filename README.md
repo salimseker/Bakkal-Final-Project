@@ -134,6 +134,38 @@ Products Facts (CC BY-SA) and from Wikimedia Commons, so they need an internet c
 - An order moves `received → preparing → on_the_way → delivered`. The customer can cancel while it is
   `received`, the admin while it is `received` or `preparing`.
 
+## Customer shop
+
+Guests can browse, search and fill a cart. Checkout, favorites, orders and the account page need a
+customer account; after logging in, the customer returns to the page they came from.
+
+![Home page with the category tiles and the products on sale](screenshots/shop-home.png)
+
+- **Home:** category tiles, an "On sale" row and a "New products" row.
+- **Product list:** filter by category, sale, stock and price range, sort by date, price or name, 12 per
+  page. The filters are kept in the URL, so a filtered list can be shared and the Back button works. The
+  search box in the top bar is on every page and searches 300 ms after the last key.
+- **Product detail:** picture, brand, unit, price and discount, stock status, quantity, favorite button
+  and up to 4 related products.
+- **Cart:** saved in the browser, so it also works for guests and survives a reload. The cart page checks
+  every product with the server and explains each change, such as a new price or less stock. The summary
+  shows the subtotal, coupon, delivery fee and total, and what is missing for the minimum order.
+- **Checkout:** a saved or a new address, cash or card at the door, and a note of up to 250 characters. Only
+  product ids and quantities are sent, never prices. If a product runs out in the meantime, the customer
+  goes back to the cart, which lists what is missing.
+- **Orders:** active and past orders, and a tracking page with a timeline that refreshes every 30 seconds
+  until the order is delivered or cancelled. An order can be cancelled while it is `received`. **Order
+  again** puts the products back in the cart at today's prices and names the ones that cannot be bought.
+- **Favorites and account:** a heart on every product, profile and password forms, and up to 5 addresses
+  with one default.
+
+| | |
+|---|---|
+| ![Product list with category, stock and price filters](screenshots/shop-products.png) | ![Cart with a coupon applied and the order summary](screenshots/shop-cart.png) |
+| ![Checkout with the delivery address and payment method](screenshots/shop-checkout.png) | ![Order tracking page with the status timeline](screenshots/shop-order-tracking.png) |
+
+<img src="screenshots/shop-mobile.png" alt="The product list on a phone, with two products per row" width="300">
+
 ## Admin panel
 
 Only the admin account can open `/admin`. A customer who tries gets a "no access" page and a guest is
